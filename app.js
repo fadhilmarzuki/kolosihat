@@ -1,0 +1,286 @@
+// KoloSihat — prototaip Fasa 1 (PWA). Semua data kekal dalam telefon pengguna (localStorage).
+{
+const S = window.KS_TEXT;
+const KEY = 'kolosihat-v1';
+const LANGS = ['Bahasa Melayu', 'English', '中文', 'தமிழ்'];
+const LANG_CODE = ['ms', 'en', 'zh', 'ta'];
+const LOCALE = ['ms-MY', 'en-MY', 'zh-MY', 'ta-MY'];
+const FS = [16, 18, 21, 24];
+const VIDEO = 'https://www.youtube.com/watch?v=1w24erOh8I8';
+const MAPS = 'https://www.google.com/maps/search/klinik+kesihatan';
+const RIB = 'M12 2.5c-2.4 0-4 1.9-4 4.3 0 1.9 1 3.8 2.3 5.7L5.5 20.5l2.9 1.2L12 15.6l3.6 6.1 2.9-1.2-4.8-8c1.3-1.9 2.3-3.8 2.3-5.7 0-2.4-1.6-4.3-4-4.3zm0 2.6c1 0 1.6.8 1.6 1.8 0 1.1-.6 2.4-1.6 3.8-1-1.4-1.6-2.7-1.6-3.8 0-1 .6-1.8 1.6-1.8z';
+
+const DEF = { lang: 0, size: 1, calc: { age: 1, sex: 1, fam: 0, smoke: 0, dm: 0 }, calcDone: false, guideSeen: false, ticks: [false, false, false, false, false], timerDone: false, timerMin: 5, res: null, resDate: null, photo: null };
+let st;
+try { st = Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { st = Object.assign({}, DEF); }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* storan penuh atau disekat */ } };
+
+const t = k => { const v = S[k]; return Array.isArray(v) ? v[st.lang] : k; };
+const tl = k => S[k].map(r => r[st.lang]);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+const ic = (d, c = 'currentColor', s = 26, w = 2.2) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const I = {
+  back: '<path d="M15 6l-6 6 6 6"/>', arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>', heart: '<path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/>',
+  play: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/>', book: '<path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/>',
+  scan: '<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><rect x="8" y="9" width="8" height="6" rx="1"/>',
+  alert: '<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/>', home: '<path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  clip: '<path d="M9 3h6v3H9zM6 5H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-1"/><path d="m9 14 2 2 4-4"/>',
+  check: '<path d="m5 12 5 5 9-10"/>', chev: '<path d="m6 9 6 6 6-6"/>', globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+  pin: '<path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>', cam: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+  chat: '<path d="M4 20l1.5-4.5A8 8 0 1 1 9 19z"/>'
+};
+const ribbon = (c, s) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><path fill="${c}" d="${RIB}"/></svg>`;
+const cassette = (c, tline) => `<svg width="44" height="76" viewBox="0 0 44 76" aria-hidden="true"><rect x="2" y="2" width="40" height="72" rx="9" fill="#F4F2EC" stroke="#C3BEB1"/><rect x="11" y="10" width="22" height="34" rx="3" fill="#fff" stroke="#C3BEB1"/>${c ? '<rect x="13" y="18" width="18" height="3" rx="1" fill="#B42318"/>' : ''}${tline ? `<rect x="13" y="32" width="18" height="3" rx="1" fill="#B42318" fill-opacity="${tline}"/>` : ''}<text x="35.5" y="21.5" font-size="6" font-weight="700" fill="#4A5568">C</text><text x="35.5" y="35.5" font-size="6" font-weight="700" fill="#4A5568">T</text><circle cx="22" cy="58" r="7" fill="#D9D5CA"/></svg>`;
+
+// ---- kemajuan ----
+const testDone = () => st.timerDone || st.ticks.every(Boolean);
+const doneFlags = () => [st.calcDone, st.guideSeen || st.ticks.some(Boolean), testDone(), !!st.res];
+const STEP_ROUTE = ['risiko', 'panduan', 'panduan', 'rekod'];
+const nextIdx = () => doneFlags().indexOf(false);
+
+const apcs = () => { const c = st.calc; return [0, 2, 3][c.age] + c.sex + (c.fam ? 2 : 0) + c.smoke; };
+const tierOf = s => (s >= 4 ? 2 : s >= 2 ? 1 : 0);
+
+// ---- paparan ----
+const head = (title) => `<div class="ttl"><button class="iconbtn" data-go="home" aria-label="${esc(t('back'))}">${ic(I.back, '#1B2540')}</button><h1>${esc(title)}</h1></div>`;
+
+const V = {};
+V.home = () => {
+  const f = doneFlags(), n = f.filter(Boolean).length, ni = nextIdx();
+  const ring = Math.round(n / 4 * 144);
+  const tile = (go, bg, ink, stroke, icon, label) => `<button class="tile" data-go="${go}" style="background:${bg};color:${ink}">${ic(icon, stroke, 34)}<span>${esc(label)}</span></button>`;
+  return `
+  <div class="top">
+    <div class="logo">${ribbon('#2563C9', 28)}<span>kolo<b>sihat</b></span></div>
+    <button class="pill" data-go="tetapan" aria-label="${esc(t('settingsAria'))}">${ic(I.globe, '#1B2540', 20)}Aa</button>
+  </div>
+  <div class="stack">
+    <section class="hero">
+      <svg class="face" viewBox="0 0 170 170" aria-hidden="true"><circle cx="85" cy="85" r="80" fill="#B9D1FB"/><circle cx="62" cy="80" r="9" fill="#1B2540"/><circle cx="102" cy="80" r="9" fill="#1B2540"/><circle cx="65" cy="77" r="3" fill="#fff"/><circle cx="105" cy="77" r="3" fill="#fff"/><path d="M64 104q18 16 36 0" fill="none" stroke="#1B2540" stroke-width="6" stroke-linecap="round"/><circle cx="46" cy="100" r="8" fill="#FFB4A6"/><circle cx="120" cy="100" r="8" fill="#FFB4A6"/><g transform="translate(70 120) scale(1.25)"><path fill="#1B3E8C" d="${RIB}"/></g></svg>
+      <div class="hi">${esc(t('hi'))}</div>
+      <h1>${esc(t('heroT'))}</h1>
+      <p>${esc(t('heroB'))}</p>
+      <button class="btn" data-go="${ni < 0 ? 'keputusan' : STEP_ROUTE[ni]}">${esc(t('start'))}${ic(I.arrow, '#fff', 22, 3)}</button>
+    </section>
+    <section class="card prog">
+      <svg width="58" height="58" viewBox="0 0 58 58" aria-hidden="true"><circle cx="29" cy="29" r="23" fill="none" stroke="#E2EAF8" stroke-width="7"/><circle cx="29" cy="29" r="23" fill="none" stroke="#2563C9" stroke-width="7" stroke-linecap="round" stroke-dasharray="${ring} 200" transform="rotate(-90 29 29)"/></svg>
+      <div><strong>${esc(t('progT').replace('{n}', n))}</strong><span class="muted">${ni < 0 ? esc(t('allDone')) : esc(t('nextLbl') + ' ' + t('s' + (ni + 1)))}</span></div>
+    </section>
+    <div class="tiles">
+      ${tile('risiko', '#D6E6FF', '#12306E', '#2563C9', I.heart, t('tRisk'))}
+      ${tile('panduan', '#FFE9A8', '#4A3500', '#8A6400', I.play, t('tVideo'))}
+      ${tile('belajar', '#E9E1FF', '#2E1F66', '#5B45B8', I.book, t('tLearn'))}
+      ${tile('rekod', '#FFD8C2', '#5A2414', '#C2452F', I.scan, t('tTest'))}
+    </div>
+    <button class="alert" data-go="belajar" style="font:inherit;text-align:left;cursor:pointer">${ic(I.alert, '#C2452F', 28, 2.4)}<span>${esc(t('alert'))}</span></button>
+    <p class="note">${esc(t('disclaimer'))}</p>
+  </div>`;
+};
+
+V.belajar = () => {
+  const acc = (title, inner, open) => `<details class="acc"${open ? ' open' : ''}><summary>${esc(title)}${ic(I.chev, '#1B2540', 22, 2.6)}</summary><div class="in">${inner}</div></details>`;
+  const ul = arr => `<ul>${arr.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
+  return head(t('learnT')) + `<div class="stack">
+    ${acc(t('l1T'), `<p>${esc(t('l1B'))}</p><p>${esc(t('l1C'))}</p>`, true)}
+    ${acc(t('l2T'), ul(tl('l2')))}
+    ${acc(t('l3T'), ul(tl('l3')) + `<div class="tip" style="background:#FDECEA;color:#7A1A14">${ic(I.alert, '#9E2A1F', 24)}<span>${esc(t('l3N'))}</span></div>`)}
+    ${acc(t('l4T'), `<p>${esc(t('l4B'))}</p>`)}
+    <button class="btn" data-go="risiko">${esc(t('tRisk'))}${ic(I.arrow, '#fff', 22, 3)}</button>
+  </div>`;
+};
+
+V.risiko = () => {
+  const c = st.calc;
+  const q = (key, label, opts) => `<div class="card q"><h3>${esc(label)}</h3><div class="opts">${opts.map((o, i) => `<button class="opt" data-calc="${key}" data-v="${i}" aria-pressed="${c[key] === i}">${esc(o)}</button>`).join('')}</div></div>`;
+  const s = apcs(), tr = tierOf(s), bg = ['#1F6B48', '#2563C9', '#9E2A1F'][tr];
+  return head(t('kT')) + `<div class="stack">
+    <p class="muted">${esc(t('kIntro'))}</p>
+    ${q('age', t('qAge'), S.oAge[st.lang])}
+    ${q('sex', t('qSex'), S.oSex[st.lang])}
+    ${q('fam', t('qFam'), S.oYN[st.lang])}
+    ${q('smoke', t('qSmoke'), S.oSmoke[st.lang])}
+    ${q('dm', t('qDm'), S.oYN[st.lang])}
+    <section class="res" style="background:${bg}" aria-live="polite">
+      <div class="row"><div><small>${esc(t('tierLbl'))}</small><div style="font-size:1.5rem;font-weight:900">${esc(S.tier[st.lang][tr])}</div></div><div class="big">${s}<small> / 7</small></div></div>
+      <p>${esc(S.adv[st.lang][tr])}</p>
+      ${c.dm ? `<p style="background:rgba(255,255,255,.15);border-radius:14px;padding:10px 12px">${esc(t('dmNote'))}</p>` : ''}
+      <small>${esc(t('apcsNote'))}</small>
+    </section>
+    <button class="btn" data-go="panduan">${esc(t('toGuide'))}${ic(I.arrow, '#fff', 22, 3)}</button>
+  </div>`;
+};
+
+let timer = { left: null, id: null };
+const fmt = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+V.panduan = () => {
+  const steps = tl('steps');
+  const left = timer.left == null ? st.timerMin * 60 : timer.left;
+  return head(t('gT')) + `<div class="stack">
+    <a class="video" href="${VIDEO}" target="_blank" rel="noopener" data-act="video">
+      <svg width="100%" height="100%" viewBox="0 0 350 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="position:absolute;inset:0"><circle cx="300" cy="30" r="100" fill="#2563C9" fill-opacity=".55"/><g transform="translate(150 30) scale(4)" opacity=".22"><path fill="#fff" d="${RIB}"/></g></svg>
+      <span class="play">${ic('<path d="M8 5v14l11-7z" fill="#13234A" stroke="none"/>', '#13234A', 26)}</span>
+      <span style="position:relative;font-weight:800;line-height:1.3">Cara-cara Menggunakan Kit Saringan Kanser Usus (iFOBT)</span>
+      <span style="position:relative;font-size:.8rem;color:#C9D8F0">${esc(t('byMakna'))} · ${esc(t('watch'))}</span>
+    </a>
+    <p class="muted">${esc(t('tapHint'))}</p>
+    <div class="card" style="padding:4px 16px">
+      ${steps.map((s, i) => `<button class="step" data-tick="${i}" aria-pressed="${st.ticks[i]}"><span class="n">${st.ticks[i] ? ic(I.check, '#fff', 18, 3.2) : i + 1}</span><span>${esc(s)}</span></button>`).join('')}
+    </div>
+    <div class="tip">${ic(I.alert, '#8A4B08', 24)}<span>${esc(t('tip'))}</span></div>
+    <section class="card stack" style="gap:10px">
+      <h2>${esc(t('timerT'))}</h2>
+      <div class="timer">
+        <button class="round" data-act="minus" aria-label="${esc(t('minLess'))}">−</button>
+        <span class="clock" id="clock" aria-live="polite">${fmt(left)}</span>
+        <button class="round" data-act="plus" aria-label="${esc(t('minMore'))}">+</button>
+      </div>
+      <p class="muted" id="tmsg">${left === 0 ? `<b style="color:#1F6B48">${esc(t('tDone'))}</b>` : esc(t('timerHint'))}</p>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+        <button class="btn" data-act="tstart" style="min-height:52px">${esc(t('tStart'))}</button>
+        <button class="btn ghost" data-act="treset" style="min-height:52px">${esc(t('tReset'))}</button>
+      </div>
+    </section>
+    <button class="btn" data-go="rekod">${esc(t('toRecord'))}${ic(I.arrow, '#fff', 22, 3)}</button>
+  </div>`;
+};
+
+let pick = null;
+V.rekod = () => {
+  if (pick == null && st.res) pick = st.res;
+  const ch = (k, c, tline, label, sub) => `<button class="choice" data-pick="${k}" aria-pressed="${pick === k}">${c === null ? `<span style="width:44px;height:76px;display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:900;color:var(--muted)">?</span>` : cassette(c, tline)}<span><b>${esc(label)}</b><span class="muted">${esc(sub)}</span></span></button>`;
+  return head(t('rT')) + `<div class="stack">
+    <p class="muted">${esc(t('rHint'))}</p>
+    ${ch('neg', true, 0, t('lNeg'), t('oNeg'))}
+    ${ch('pos', true, .45, t('lPos'), t('oPos'))}
+    ${ch('inv', false, 0, t('lInv'), t('oInv'))}
+    ${ch('unsure', null, 0, t('lUnsure'), t('oUnsure'))}
+    <section class="card stack" style="gap:10px">
+      <h2>${esc(t('photoT'))}</h2>
+      <p class="muted">${esc(t('photoHint'))}</p>
+      ${st.photo ? `<img class="photo" src="${st.photo}" alt="">` : ''}
+      <label class="btn ghost filebtn">${ic(I.cam, '#1B2540', 24)}${esc(t('photoBtn'))}<input type="file" accept="image/*" capture="environment" id="photo"></label>
+    </section>
+    <p class="muted" id="pmsg" role="status"></p>
+    <button class="btn" data-act="saveRes">${esc(t('seeNext'))}${ic(I.arrow, '#fff', 22, 3)}</button>
+  </div>`;
+};
+
+V.keputusan = () => {
+  const r = st.res;
+  if (!r) return head(t('navResult')) + `<div class="stack"><div class="card"><p>${esc(t('noResult'))}</p></div><button class="btn" data-go="rekod">${esc(t('toRecord'))}</button></div>`;
+  const d = st.resDate ? new Date(st.resDate) : new Date();
+  const df = x => x.toLocaleDateString(LOCALE[st.lang], { day: 'numeric', month: 'long', year: 'numeric' });
+  const wa = `https://wa.me/?text=${encodeURIComponent(t('shareMsg'))}`;
+  const shareBtn = `<a class="btn wa" href="${wa}" target="_blank" rel="noopener">${ic(I.chat, '#145A32', 22)}${esc(t('share'))}</a>`;
+  const photo = st.photo ? `<img class="photo" src="${st.photo}" alt="">` : '';
+  let body;
+  if (r === 'pos' || r === 'unsure') {
+    body = `<section class="card stack" style="border:2px solid #E7B3AC;gap:12px">
+      <span class="badge" style="background:#B42318">${esc(r === 'pos' ? t('lPos') : t('lUnsure'))}</span>
+      <h2 style="font-size:1.35rem">${esc(r === 'pos' ? t('posT') : t('unsureT'))}</h2>
+      <p class="muted">${esc(t('posB'))}</p>${photo}</section>
+      <section class="card"><h2>${esc(t('nextSteps'))}</h2><ol class="next">${tl('posS').map(x => `<li>${esc(x)}</li>`).join('')}</ol></section>
+      <a class="btn" href="${MAPS}" target="_blank" rel="noopener">${ic(I.pin, '#fff', 22)}${esc(t('findClinic'))}</a>`;
+  } else if (r === 'neg') {
+    const nx = new Date(d); nx.setFullYear(nx.getFullYear() + 1);
+    body = `<section class="card stack" style="border:2px solid #B9DFC8;gap:12px">
+      <span class="badge" style="background:#1F6B48">${esc(t('lNeg'))}</span>
+      <h2 style="font-size:1.35rem">${esc(t('negT'))}</h2>
+      <p class="muted">${esc(t('negB'))}</p>
+      <p style="background:#E8F5EC;border-radius:14px;padding:12px;color:#145A32">${esc(t('nextTest'))} <b style="white-space:nowrap">${esc(df(nx))}</b></p>${photo}</section>`;
+  } else {
+    body = `<section class="card stack" style="border:2px solid #F2D3A8;gap:12px">
+      <span class="badge" style="background:#8A4B08">${esc(t('lInv'))}</span>
+      <h2 style="font-size:1.35rem">${esc(t('invT'))}</h2>
+      <p class="muted">${esc(t('invB'))}</p><p>${esc(t('getKit'))}</p>${photo}</section>
+      <button class="btn" data-act="redo">${esc(t('redo'))}</button>`;
+  }
+  return head(t('navResult')) + `<div class="stack">${body}${shareBtn}
+    <p class="note">${esc(t('recordedOn'))} ${esc(df(d))}</p>
+    <button class="btn ghost" data-go="home">${esc(t('home'))}</button></div>`;
+};
+
+V.tetapan = () => head(t('setT')) + `<div class="stack">
+  <h2>${esc(t('langLbl'))}</h2>
+  <div class="langs">${LANGS.map((n, i) => `<button class="opt" lang="${LANG_CODE[i]}" style="min-height:58px;border-radius:18px" data-lang="${i}" aria-pressed="${st.lang === i}">${n}</button>`).join('')}</div>
+  ${t('draft') ? `<p class="note">${esc(t('draft'))}</p>` : ''}
+  <h2>${esc(t('sizeLbl'))}</h2>
+  <div class="sizes">${FS.map((px, i) => `<button data-size="${i}" aria-pressed="${st.size === i}"><span style="font-size:${[18, 23, 28, 34][i]}px">A</span><small>${esc(S.sizes[st.lang][i])}</small></button>`).join('')}</div>
+  <h2>${esc(t('previewLbl'))}</h2>
+  <section class="hero" style="padding:18px"><h1 style="max-width:none">${esc(t('heroT'))}</h1><p style="max-width:none">${esc(t('heroB'))}</p></section>
+  <button class="btn" data-go="home">${esc(t('done'))}</button>
+</div>`;
+
+// ---- navigasi ----
+const NAV = [['home', I.home, 'navHome'], ['belajar', I.book, 'navLearn'], ['panduan', I.scan, 'navTest'], ['keputusan', I.clip, 'navResult']];
+const route = () => { const h = location.hash.slice(1); return V[h] ? h : 'home'; };
+const app = document.getElementById('app'), bar = document.querySelector('#bar div');
+function render() {
+  document.documentElement.lang = LANG_CODE[st.lang];
+  document.documentElement.style.setProperty('--fs', FS[st.size] + 'px');
+  const r = route();
+  app.innerHTML = V[r]();
+  const cur = r === 'risiko' || r === 'tetapan' ? 'home' : r === 'rekod' ? 'panduan' : r;
+  bar.innerHTML = NAV.map(([k, icon, lbl]) => `<button data-go="${k}" class="${k === cur ? 'on' : ''}" ${k === cur ? 'aria-current="page"' : ''}>${ic(icon, k === cur ? '#2563C9' : '#4A5878', 26, 2)}${esc(t(lbl))}</button>`).join('');
+  if (r === 'risiko') { st.calcDone = true; save(); }
+  const ph = document.getElementById('photo');
+  if (ph) ph.addEventListener('change', onPhoto);
+}
+const go = r => { if (location.hash.slice(1) === r) { render(); } else { location.hash = r; } window.scrollTo(0, 0); };
+window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
+
+function tick() {
+  timer.left = Math.max(0, timer.left - 1);
+  const c = document.getElementById('clock'); if (c) c.textContent = fmt(timer.left);
+  if (timer.left === 0) {
+    clearInterval(timer.id); timer.id = null; st.timerDone = true; save();
+    const m = document.getElementById('tmsg'); if (m) m.innerHTML = `<b style="color:#1F6B48">${esc(t('tDone'))}</b>`;
+    try { navigator.vibrate && navigator.vibrate([300, 150, 300]); } catch (e) { /* tiada getaran */ }
+  }
+}
+
+function onPhoto(e) {
+  const f = e.target.files && e.target.files[0]; if (!f) return;
+  const img = new Image(), url = URL.createObjectURL(f);
+  img.onload = () => {
+    const k = Math.min(1, 720 / Math.max(img.width, img.height));
+    const cv = document.createElement('canvas'); cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
+    cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+    st.photo = cv.toDataURL('image/jpeg', 0.75); URL.revokeObjectURL(url); save(); render();
+  };
+  img.src = url;
+}
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-go],[data-calc],[data-tick],[data-act],[data-pick],[data-lang],[data-size]');
+  if (!el) return;
+  const d = el.dataset;
+  if (d.go) { go(d.go); return; }
+  if (d.calc) { st.calc[d.calc] = +d.v; save(); render(); return; }
+  if (d.tick) { st.ticks[+d.tick] = !st.ticks[+d.tick]; save(); render(); return; }
+  if (d.pick) { pick = d.pick; render(); return; }
+  if (d.lang) { st.lang = +d.lang; save(); render(); return; }
+  if (d.size) { st.size = +d.size; save(); render(); return; }
+  switch (d.act) {
+    case 'video': st.guideSeen = true; save(); break;
+    case 'minus': case 'plus':
+      if (timer.id) break;
+      st.timerMin = Math.min(30, Math.max(1, st.timerMin + (d.act === 'plus' ? 1 : -1))); timer.left = null; save(); render(); break;
+    case 'tstart':
+      if (timer.id) break;
+      if (timer.left == null || timer.left === 0) timer.left = st.timerMin * 60;
+      st.guideSeen = true; save(); timer.id = setInterval(tick, 1000); break;
+    case 'treset':
+      clearInterval(timer.id); timer.id = null; timer.left = null; render(); break;
+    case 'saveRes':
+      if (!pick) { const m = document.getElementById('pmsg'); if (m) m.textContent = t('pickFirst'); break; }
+      st.res = pick; st.resDate = Date.now(); save(); go('keputusan'); break;
+    case 'redo':
+      st.res = null; st.resDate = null; st.photo = null; st.ticks = [false, false, false, false, false]; st.timerDone = false; pick = null; save(); go('panduan'); break;
+  }
+});
+
+render();
+if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(() => { /* tidak disokong dalam pratonton */ }); }
+}

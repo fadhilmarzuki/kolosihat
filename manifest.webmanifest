@@ -1,0 +1,16 @@
+{
+  "name": "KoloSihat — Saringan Kanser Usus",
+  "short_name": "KoloSihat",
+  "description": "Saringan kanser usus (kolorektal) di rumah dengan kit iFOBT",
+  "lang": "ms",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F4F8FF",
+  "theme_color": "#2563C9",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
