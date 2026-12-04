@@ -30,3 +30,14 @@ Semua data kekal dalam telefon pengguna (localStorage). Tiada data dihantar ke p
 - App ini bukan pengganti doktor.
 
 Dibangunkan oleh Unit NCD, Jabatan Kesihatan Negeri Kedah, berasaskan kajian DrPH ColorApp (USM, 2019).
+
+## Gambar (`img/`)
+
+Gambar diambil daripada app ColorApp (2018) dan sumber pendidikan kesihatan bukan komersial. Sebelum pelancaran awam:
+
+- Gambar Wikimedia Commons (`polip`, `kolonoskopi`, `spesimen`): rekod nama pencipta dan lesen (biasanya CC BY-SA) untuk atribusi penuh.
+- Rajah langkah ujian (`langkah-*`): diadaptasi daripada risalah kit iFOBT; dapatkan kebenaran pengeluar atau lukis semula.
+- `senam`, `klinik`: foto program/fasiliti KKM; pastikan persetujuan individu yang kelihatan.
+- Gambar stok lain: sahkan lesen atau gantikan dengan ilustrasi asli.
+
+Tidak digunakan: gambar bertera air Utusan Online, gambar berlabel Shutterstock, dan foto sesi konsultasi/ruang menunggu yang menunjukkan wajah pesakit dan anggota.
