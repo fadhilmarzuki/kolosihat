@@ -10,9 +10,10 @@ const VIDEO = 'https://www.youtube.com/watch?v=1w24erOh8I8';
 const MAPS = 'https://www.google.com/maps/search/klinik+kesihatan';
 const RIB = 'M12 2.5c-2.4 0-4 1.9-4 4.3 0 1.9 1 3.8 2.3 5.7L5.5 20.5l2.9 1.2L12 15.6l3.6 6.1 2.9-1.2-4.8-8c1.3-1.9 2.3-3.8 2.3-5.7 0-2.4-1.6-4.3-4-4.3zm0 2.6c1 0 1.6.8 1.6 1.8 0 1.1-.6 2.4-1.6 3.8-1-1.4-1.6-2.7-1.6-3.8 0-1 .6-1.8 1.6-1.8z';
 
-const DEF = { lang: 0, size: 1, calc: { age: 1, sex: 1, fam: 0, smoke: 0, dm: 0 }, calcDone: false, guideSeen: false, ticks: [false, false, false, false, false], timerDone: false, timerMin: 5, res: null, resDate: null, photo: null };
+const DEF = { lang: 0, size: 1, calc: { sym: 0, fam: 0, age: 1, sex: 1, smoke: 0, dm: 0 }, calcDone: false, guideSeen: false, ticks: [false, false, false, false, false], timerDone: false, timerMin: 5, res: null, resDate: null, photo: null };
 let st;
 try { st = Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { st = Object.assign({}, DEF); }
+st.calc = Object.assign({}, DEF.calc, st.calc);
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* storan penuh atau disekat */ } };
 
 const t = k => { const v = S[k]; return Array.isArray(v) ? v[st.lang] : k; };
@@ -41,6 +42,8 @@ const nextIdx = () => doneFlags().indexOf(false);
 
 const apcs = () => { const c = st.calc; return [0, 2, 3][c.age] + c.sex + (c.fam ? 2 : 0) + c.smoke; };
 const tierOf = s => (s >= 4 ? 2 : s >= 2 ? 1 : 0);
+// Gejala atau sejarah keluarga darjah pertama: bukan untuk iFOBT, terus ke doktor/kolonoskopi
+const gate = () => (st.calc.sym ? 'sym' : st.calc.fam ? 'fam' : null);
 
 // ---- paparan ----
 const head = (title) => `<div class="ttl"><button class="iconbtn" data-go="home" aria-label="${esc(t('back'))}">${ic(I.back, '#1B2540')}</button><h1>${esc(title)}</h1></div>`;
@@ -91,23 +94,33 @@ V.belajar = () => {
 };
 
 V.risiko = () => {
-  const c = st.calc;
+  const c = st.calc, g = gate();
   const q = (key, label, opts) => `<div class="card q"><h3>${esc(label)}</h3><div class="opts">${opts.map((o, i) => `<button class="opt" data-calc="${key}" data-v="${i}" aria-pressed="${c[key] === i}">${esc(o)}</button>`).join('')}</div></div>`;
-  const s = apcs(), tr = tierOf(s), bg = ['#1F6B48', '#2563C9', '#9E2A1F'][tr];
-  return head(t('kT')) + `<div class="stack">
-    <p class="muted">${esc(t('kIntro'))}</p>
-    ${q('age', t('qAge'), S.oAge[st.lang])}
-    ${q('sex', t('qSex'), S.oSex[st.lang])}
-    ${q('fam', t('qFam'), S.oYN[st.lang])}
-    ${q('smoke', t('qSmoke'), S.oSmoke[st.lang])}
-    ${q('dm', t('qDm'), S.oYN[st.lang])}
-    <section class="res" style="background:${bg}" aria-live="polite">
+  let result, next;
+  if (g) {
+    result = `<section class="res" style="background:#9E2A1F" aria-live="polite">
+      <div style="font-size:1.5rem;font-weight:900">${esc(t(g + 'T'))}</div>
+      <p>${esc(t(g + 'B'))}</p></section>`;
+    next = `<a class="btn" href="${MAPS}" target="_blank" rel="noopener">${ic(I.pin, '#fff', 22)}${esc(t('findClinic'))}</a>`;
+  } else {
+    const s = apcs(), tr = tierOf(s), bg = ['#1F6B48', '#2563C9', '#9E2A1F'][tr];
+    result = `<section class="res" style="background:${bg}" aria-live="polite">
       <div class="row"><div><small>${esc(t('tierLbl'))}</small><div style="font-size:1.5rem;font-weight:900">${esc(S.tier[st.lang][tr])}</div></div><div class="big">${s}<small> / 7</small></div></div>
       <p>${esc(S.adv[st.lang][tr])}</p>
       ${c.dm ? `<p style="background:rgba(255,255,255,.15);border-radius:14px;padding:10px 12px">${esc(t('dmNote'))}</p>` : ''}
-      <small>${esc(t('apcsNote'))}</small>
-    </section>
-    <button class="btn" data-go="panduan">${esc(t('toGuide'))}${ic(I.arrow, '#fff', 22, 3)}</button>
+      <small>${esc(t('apcsNote'))}</small></section>`;
+    next = `<button class="btn" data-go="panduan">${esc(t('toGuide'))}${ic(I.arrow, '#fff', 22, 3)}</button>`;
+  }
+  return head(t('kT')) + `<div class="stack">
+    ${q('sym', t('qSym'), S.oYN[st.lang])}
+    ${q('fam', t('qFam'), S.oYN[st.lang])}
+    ${g ? '' : `<p class="muted">${esc(t('kIntro'))}</p>
+    ${q('age', t('qAge'), S.oAge[st.lang])}
+    ${q('sex', t('qSex'), S.oSex[st.lang])}
+    ${q('smoke', t('qSmoke'), S.oSmoke[st.lang])}
+    ${q('dm', t('qDm'), S.oYN[st.lang])}`}
+    ${result}
+    ${next}
   </div>`;
 };
 
@@ -116,7 +129,9 @@ const fmt = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60
 V.panduan = () => {
   const steps = tl('steps');
   const left = timer.left == null ? st.timerMin * 60 : timer.left;
+  const g = gate();
   return head(t('gT')) + `<div class="stack">
+    ${g ? `<div class="tip" style="background:#FDECEA;color:#7A1A14;flex-direction:column"><b>${esc(t(g + 'T'))}</b><span>${esc(t('notKit'))}</span><button class="btn ghost" data-go="risiko" style="min-height:48px">${esc(t('checkAgain'))}</button></div>` : ''}
     <a class="video" href="${VIDEO}" target="_blank" rel="noopener" data-act="video">
       <svg width="100%" height="100%" viewBox="0 0 350 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="position:absolute;inset:0"><circle cx="300" cy="30" r="100" fill="#2563C9" fill-opacity=".55"/><g transform="translate(150 30) scale(4)" opacity=".22"><path fill="#fff" d="${RIB}"/></g></svg>
       <span class="play">${ic('<path d="M8 5v14l11-7z" fill="#13234A" stroke="none"/>', '#13234A', 26)}</span>
