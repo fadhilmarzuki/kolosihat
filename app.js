@@ -7,13 +7,15 @@ const LANG_CODE = ['ms', 'en', 'zh', 'ta'];
 const LOCALE = ['ms-MY', 'en-MY', 'zh-MY', 'ta-MY'];
 const FS = [16, 18, 21, 24];
 const VIDEO = 'https://www.youtube.com/watch?v=1w24erOh8I8';
+const VIDEO_INTRO = 'https://www.youtube.com/watch?v=gSrvbfky5OU'; // Video penerangan (boleh ditukar)
 const MAPS = 'https://www.google.com/maps/search/klinik+kesihatan';
 const RIB = 'M12 2.5c-2.4 0-4 1.9-4 4.3 0 1.9 1 3.8 2.3 5.7L5.5 20.5l2.9 1.2L12 15.6l3.6 6.1 2.9-1.2-4.8-8c1.3-1.9 2.3-3.8 2.3-5.7 0-2.4-1.6-4.3-4-4.3zm0 2.6c1 0 1.6.8 1.6 1.8 0 1.1-.6 2.4-1.6 3.8-1-1.4-1.6-2.7-1.6-3.8 0-1 .6-1.8 1.6-1.8z';
 
-const DEF = { lang: 0, size: 1, calc: { sym: 0, fam: 0, age: 1, sex: 1, smoke: 0, dm: 0 }, calcDone: false, guideSeen: false, ticks: [false, false, false, false, false], timerDone: false, timerMin: 5, res: null, resDate: null, photo: null };
+const DEF = { lang: 0, size: 1, calc: { sym: 0, fam: 0, age: 1, sex: 1, smoke: 0, dm: 0 }, calcDone: false, guideSeen: false, ticks: [false, false, false, false, false], timerDone: false, timerMin: 5, res: null, resDate: null, photo: null, seen: { kenali: false, cegah: false } };
 let st;
 try { st = Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { st = Object.assign({}, DEF); }
 st.calc = Object.assign({}, DEF.calc, st.calc);
+st.seen = Object.assign({}, DEF.seen, st.seen);
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* storan penuh atau disekat */ } };
 
 const t = k => { const v = S[k]; return Array.isArray(v) ? v[st.lang] : k; };
@@ -36,9 +38,15 @@ const cassette = (c, tline) => `<svg width="44" height="76" viewBox="0 0 44 76" 
 
 // ---- kemajuan ----
 const testDone = () => st.timerDone || st.ticks.every(Boolean);
-const doneFlags = () => [st.calcDone, st.guideSeen || st.ticks.some(Boolean), testDone(), !!st.res];
-const STEP_ROUTE = ['risiko', 'panduan', 'panduan', 'rekod'];
-const nextIdx = () => doneFlags().indexOf(false);
+// Lima bab pendidikan, mengikut susunan
+const CH = [
+  { r: () => 'kenali', t: 'c1T', s: 'c1S', done: () => st.seen.kenali },
+  { r: () => 'risiko', t: 'c2T', s: 'c2S', done: () => st.calcDone },
+  { r: () => 'panduan', t: 'c3T', s: 'c3S', done: () => testDone() },
+  { r: () => (st.res ? 'keputusan' : 'rekod'), t: 'c4T', s: 'c4S', done: () => !!st.res },
+  { r: () => 'cegah', t: 'c5T', s: 'c5S', done: () => st.seen.cegah }
+];
+const nextIdx = () => CH.findIndex(c => !c.done());
 
 const apcs = () => { const c = st.calc; return [0, 2, 3][c.age] + c.sex + (c.fam ? 2 : 0) + c.smoke; };
 const tierOf = s => (s >= 4 ? 2 : s >= 2 ? 1 : 0);
@@ -46,13 +54,18 @@ const tierOf = s => (s >= 4 ? 2 : s >= 2 ? 1 : 0);
 const gate = () => (st.calc.sym ? 'sym' : st.calc.fam ? 'fam' : null);
 
 // ---- paparan ----
-const head = (title) => `<div class="ttl"><button class="iconbtn" data-go="home" aria-label="${esc(t('back'))}">${ic(I.back, '#1B2540')}</button><h1>${esc(title)}</h1></div>`;
+const head = (title, n) => `<div class="ttl"><button class="iconbtn" data-go="home" aria-label="${esc(t('back'))}">${ic(I.back, '#1B2540')}</button><div>${n ? `<div class="chl">${esc(t('chapLbl').replace('{n}', n))}</div>` : ''}<h1>${esc(title)}</h1></div></div>`;
+const nextBtn = n => n < 5 ? `<button class="btn" data-go="${CH[n].r()}"><span><small style="display:block;font-size:.75rem;opacity:.85">${esc(t('nextCh'))}</small>${esc(t(CH[n].t))}</span>${ic(I.arrow, '#fff', 22, 3)}</button>` : `<div class="card" style="text-align:center"><b>${esc(t('finishT'))}</b></div><button class="btn ghost" data-go="home">${esc(t('home'))}</button>`;
+const vidCard = (href, title, sub, act) => `<a class="video" href="${href}" target="_blank" rel="noopener"${act ? ` data-act="${act}"` : ''}>
+      <svg width="100%" height="100%" viewBox="0 0 350 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="position:absolute;inset:0"><circle cx="300" cy="30" r="100" fill="#2563C9" fill-opacity=".55"/><g transform="translate(150 30) scale(4)" opacity=".22"><path fill="#fff" d="${RIB}"/></g></svg>
+      <span class="play">${ic('<path d="M8 5v14l11-7z" fill="#13234A" stroke="none"/>', '#13234A', 26)}</span>
+      <span style="position:relative;font-weight:800;line-height:1.3">${esc(title)}</span>
+      <span style="position:relative;font-size:.8rem;color:#C9D8F0">${esc(sub)}</span></a>`;
 
 const V = {};
 V.home = () => {
-  const f = doneFlags(), n = f.filter(Boolean).length, ni = nextIdx();
-  const ring = Math.round(n / 4 * 144);
-  const tile = (go, bg, ink, stroke, icon, label) => `<button class="tile" data-go="${go}" style="background:${bg};color:${ink}">${ic(icon, stroke, 34)}<span>${esc(label)}</span></button>`;
+  const ni = nextIdx(), any = CH.some(c => c.done());
+  const COL = [['#D6E6FF', '#2563C9'], ['#FFE3DC', '#C2452F'], ['#FFE9A8', '#8A6400'], ['#E9E1FF', '#5B45B8'], ['#DDF3E4', '#1F6B48']];
   return `
   <div class="top">
     <div class="logo">${ribbon('#2563C9', 28)}<span>kolo<b>sihat</b></span></div>
@@ -64,19 +77,17 @@ V.home = () => {
       <div class="hi">${esc(t('hi'))}</div>
       <h1>${esc(t('heroT'))}</h1>
       <p>${esc(t('heroB'))}</p>
-      <button class="btn" data-go="${ni < 0 ? 'keputusan' : STEP_ROUTE[ni]}">${esc(t('start'))}${ic(I.arrow, '#fff', 22, 3)}</button>
+      <button class="btn" data-go="${ni < 0 ? 'home' : CH[ni].r()}">${esc(any ? t('contBtn') : t('startHere'))}${ic(I.arrow, '#fff', 22, 3)}</button>
     </section>
-    <section class="card prog">
-      <svg width="58" height="58" viewBox="0 0 58 58" aria-hidden="true"><circle cx="29" cy="29" r="23" fill="none" stroke="#E2EAF8" stroke-width="7"/><circle cx="29" cy="29" r="23" fill="none" stroke="#2563C9" stroke-width="7" stroke-linecap="round" stroke-dasharray="${ring} 200" transform="rotate(-90 29 29)"/></svg>
-      <div><strong>${esc(t('progT').replace('{n}', n))}</strong><span class="muted">${ni < 0 ? esc(t('allDone')) : esc(t('nextLbl') + ' ' + t('s' + (ni + 1)))}</span></div>
-    </section>
-    <div class="tiles">
-      ${tile('risiko', '#D6E6FF', '#12306E', '#2563C9', I.heart, t('tRisk'))}
-      ${tile('panduan', '#FFE9A8', '#4A3500', '#8A6400', I.play, t('tVideo'))}
-      ${tile('belajar', '#E9E1FF', '#2E1F66', '#5B45B8', I.book, t('tLearn'))}
-      ${tile('rekod', '#FFD8C2', '#5A2414', '#C2452F', I.scan, t('tTest'))}
-    </div>
-    <button class="alert" data-go="belajar" style="font:inherit;text-align:left;cursor:pointer">${ic(I.alert, '#C2452F', 28, 2.4)}<span>${esc(t('alert'))}</span></button>
+    ${vidCard(VIDEO_INTRO, t('vidT'), t('vidBy'))}
+    <h2 style="margin:6px 0 0">${esc(t('journeyT'))}</h2>
+    <ol class="journey">
+      ${CH.map((c, i) => `<li><button class="ch${i === ni ? ' now' : ''}" data-go="${c.r()}">
+        <span class="num" style="background:${c.done() ? '#1F6B48' : COL[i][0]};color:${c.done() ? '#fff' : COL[i][1]}">${c.done() ? ic(I.check, '#fff', 20, 3.2) + `<span class="sr">${esc(t('doneLbl'))}</span>` : i + 1}</span>
+        <span class="tx"><b>${esc(t(c.t))}</b><span class="muted">${esc(t(c.s))}</span></span>
+        ${ic('<path d="m9 6 6 6-6 6"/>', '#4A5878', 22, 2.4)}</button></li>`).join('')}
+    </ol>
+    <button class="alert" data-go="kenali" style="font:inherit;text-align:left;cursor:pointer">${ic(I.alert, '#C2452F', 28, 2.4)}<span>${esc(t('alert'))}</span></button>
     <p class="note">${esc(t('disclaimer'))}</p>
   </div>`;
 };
@@ -92,6 +103,7 @@ V.belajar = () => {
   const acc = (title, inner, open) => `<details class="acc"${open ? ' open' : ''}><summary>${esc(title)}${ic(I.chev, '#1B2540', 22, 2.6)}</summary><div class="in">${inner}</div></details>`;
   const rows = (arr, imgs) => `<div class="rows">${arr.map((x, i) => `<div class="li">${pic(imgs[i])}<span>${esc(x)}</span></div>`).join('')}</div>`;
   return head(t('learnT')) + `<div class="stack">
+    ${vidCard(VIDEO_INTRO, t('vidT'), t('vidBy'))}
     ${acc(t('l1T'), `<img class="wide" src="img/polip.jpg" alt=""><p>${esc(t('l1B'))}</p><p>${esc(t('l1C'))}</p>
       <details class="gfx"><summary>${esc(t('gfx'))}</summary><img class="wide" src="img/kolonoskopi.jpg" alt="" loading="lazy"><img class="wide" src="img/spesimen.jpg" alt="" loading="lazy"><p class="note" style="text-align:left">${esc(t('gfxCap'))}</p></details>`, true)}
     ${acc(t('l2T'), rows(tl('l2'), IMG.l2))}
@@ -99,6 +111,28 @@ V.belajar = () => {
     ${acc(t('l5T'), rows(tl('l5'), IMG.l5))}
     ${acc(t('l4T'), `<img class="wide" src="img/klinik-udara.jpg" alt="" loading="lazy"><p>${esc(t('l4B'))}</p>`)}
     <button class="btn" data-go="risiko">${esc(t('tRisk'))}${ic(I.arrow, '#fff', 22, 3)}</button>
+    <details class="gfx"><summary>${esc(t('credT'))}</summary><p class="note" style="text-align:left">${esc(t('credB'))}</p></details>
+  </div>`;
+};
+
+V.kenali = () => {
+  const rows = (arr, imgs) => `<div class="rows">${arr.map((x, i) => `<div class="li">${pic(imgs[i])}<span>${esc(x)}</span></div>`).join('')}</div>`;
+  return head(t('c1T'), 1) + `<div class="stack">
+    ${vidCard(VIDEO_INTRO, t('vidT'), t('vidBy'))}
+    <section class="card stack" style="gap:10px"><img class="wide" src="img/polip.jpg" alt=""><p>${esc(t('l1B'))}</p><p>${esc(t('l1C'))}</p>
+      <details class="gfx"><summary>${esc(t('gfx'))}</summary><img class="wide" src="img/kolonoskopi.jpg" alt="" loading="lazy"><img class="wide" src="img/spesimen.jpg" alt="" loading="lazy"><p class="note" style="text-align:left">${esc(t('gfxCap'))}</p></details></section>
+    <section class="card stack" style="gap:12px"><h2>${esc(t('l3T'))}</h2>${rows(tl('l3'), IMG.l3)}
+      <div class="tip" style="background:#FDECEA;color:#7A1A14">${ic(I.alert, '#9E2A1F', 24)}<span>${esc(t('l3N'))}</span></div></section>
+    ${nextBtn(1)}
+  </div>`;
+};
+
+V.cegah = () => {
+  const rows = (arr, imgs) => `<div class="rows">${arr.map((x, i) => `<div class="li">${pic(imgs[i])}<span>${esc(x)}</span></div>`).join('')}</div>`;
+  return head(t('c5T'), 5) + `<div class="stack">
+    <section class="card stack" style="gap:12px">${rows(tl('l5'), IMG.l5)}</section>
+    <section class="card stack" style="gap:10px"><h2>${esc(t('l4T'))}</h2><img class="wide" src="img/klinik-udara.jpg" alt="" loading="lazy"><p>${esc(t('l4B'))}</p></section>
+    ${nextBtn(5)}
     <details class="gfx"><summary>${esc(t('credT'))}</summary><p class="note" style="text-align:left">${esc(t('credB'))}</p></details>
   </div>`;
 };
@@ -119,9 +153,12 @@ V.risiko = () => {
       <p>${esc(S.adv[st.lang][tr])}</p>
       ${c.dm ? `<p style="background:rgba(255,255,255,.15);border-radius:14px;padding:10px 12px">${esc(t('dmNote'))}</p>` : ''}
       <small>${esc(t('apcsNote'))}</small></section>`;
-    next = `<button class="btn" data-go="panduan">${esc(t('toGuide'))}${ic(I.arrow, '#fff', 22, 3)}</button>`;
+    next = nextBtn(2);
   }
-  return head(t('kT')) + `<div class="stack">
+  const rows = (arr, imgs) => `<div class="rows">${arr.map((x, i) => `<div class="li">${pic(imgs[i])}<span>${esc(x)}</span></div>`).join('')}</div>`;
+  return head(t('c2T'), 2) + `<div class="stack">
+    <details class="acc"><summary>${esc(t('l2T'))}${ic(I.chev, '#1B2540', 22, 2.6)}</summary><div class="in">${rows(tl('l2'), IMG.l2)}</div></details>
+    <h2 style="margin:4px 0 0">${esc(t('kT'))}</h2>
     ${q('sym', t('qSym'), S.oYN[st.lang])}
     ${q('fam', t('qFam'), S.oYN[st.lang])}
     ${g ? '' : `<p class="muted">${esc(t('kIntro'))}</p>
@@ -140,14 +177,9 @@ V.panduan = () => {
   const steps = tl('steps');
   const left = timer.left == null ? st.timerMin * 60 : timer.left;
   const g = gate();
-  return head(t('gT')) + `<div class="stack">
+  return head(t('c3T'), 3) + `<div class="stack">
     ${g ? `<div class="tip" style="background:#FDECEA;color:#7A1A14;flex-direction:column"><b>${esc(t(g + 'T'))}</b><span>${esc(t('notKit'))}</span><button class="btn ghost" data-go="risiko" style="min-height:48px">${esc(t('checkAgain'))}</button></div>` : ''}
-    <a class="video" href="${VIDEO}" target="_blank" rel="noopener" data-act="video">
-      <svg width="100%" height="100%" viewBox="0 0 350 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="position:absolute;inset:0"><circle cx="300" cy="30" r="100" fill="#2563C9" fill-opacity=".55"/><g transform="translate(150 30) scale(4)" opacity=".22"><path fill="#fff" d="${RIB}"/></g></svg>
-      <span class="play">${ic('<path d="M8 5v14l11-7z" fill="#13234A" stroke="none"/>', '#13234A', 26)}</span>
-      <span style="position:relative;font-weight:800;line-height:1.3">Cara-cara Menggunakan Kit Saringan Kanser Usus (iFOBT)</span>
-      <span style="position:relative;font-size:.8rem;color:#C9D8F0">${esc(t('byMakna'))} · ${esc(t('watch'))}</span>
-    </a>
+    ${vidCard(VIDEO, 'Cara-cara Menggunakan Kit Saringan Kanser Usus (iFOBT)', t('byMakna') + ' · ' + t('watch'), 'video')}
     <p class="muted">${esc(t('tapHint'))}</p>
     <div class="card" style="padding:4px 16px">
       ${steps.map((s, i) => `<button class="step" data-tick="${i}" aria-pressed="${st.ticks[i]}"><span class="n">${st.ticks[i] ? ic(I.check, '#fff', 18, 3.2) : i + 1}</span><span class="stx"><span>${esc(s)}</span>${IMG.steps[i] ? `<img class="sth" src="img/${IMG.steps[i]}.jpg" alt="" loading="lazy">` : ''}</span></button>`).join('')}
@@ -174,7 +206,8 @@ let pick = null;
 V.rekod = () => {
   if (pick == null && st.res) pick = st.res;
   const ch = (k, c, tline, label, sub) => `<button class="choice" data-pick="${k}" aria-pressed="${pick === k}">${c === null ? `<span style="width:44px;height:76px;display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:900;color:var(--muted)">?</span>` : cassette(c, tline)}<span><b>${esc(label)}</b><span class="muted">${esc(sub)}</span></span></button>`;
-  return head(t('rT')) + `<div class="stack">
+  return head(t('c4T'), 4) + `<div class="stack">
+    <h2 style="margin:0">${esc(t('rT'))}</h2>
     <p class="muted">${esc(t('rHint'))}</p>
     ${ch('neg', true, 0, t('lNeg'), t('oNeg'))}
     ${ch('pos', true, .45, t('lPos'), t('oPos'))}
@@ -193,7 +226,7 @@ V.rekod = () => {
 
 V.keputusan = () => {
   const r = st.res;
-  if (!r) return head(t('navResult')) + `<div class="stack"><div class="card"><p>${esc(t('noResult'))}</p></div><button class="btn" data-go="rekod">${esc(t('toRecord'))}</button></div>`;
+  if (!r) return head(t('c4T'), 4) + `<div class="stack"><div class="card"><p>${esc(t('noResult'))}</p></div><button class="btn" data-go="rekod">${esc(t('toRecord'))}</button></div>`;
   const d = st.resDate ? new Date(st.resDate) : new Date();
   const df = x => x.toLocaleDateString(LOCALE[st.lang], { day: 'numeric', month: 'long', year: 'numeric' });
   const wa = `https://wa.me/?text=${encodeURIComponent(t('shareMsg'))}`;
@@ -221,9 +254,9 @@ V.keputusan = () => {
       <p class="muted">${esc(t('invB'))}</p><p>${esc(t('getKit'))}</p>${photo}</section>
       <button class="btn" data-act="redo">${esc(t('redo'))}</button>`;
   }
-  return head(t('navResult')) + `<div class="stack">${body}${shareBtn}
+  return head(t('c4T'), 4) + `<div class="stack">${body}${shareBtn}
     <p class="note">${esc(t('recordedOn'))} ${esc(df(d))}</p>
-    <button class="btn ghost" data-go="home">${esc(t('home'))}</button></div>`;
+    ${nextBtn(4)}</div>`;
 };
 
 V.tetapan = () => head(t('setT')) + `<div class="stack">
@@ -246,9 +279,10 @@ function render() {
   document.documentElement.style.setProperty('--fs', FS[st.size] + 'px');
   const r = route();
   app.innerHTML = V[r]();
-  const cur = r === 'risiko' || r === 'tetapan' ? 'home' : r === 'rekod' ? 'panduan' : r;
+  const cur = r === 'kenali' || r === 'cegah' ? 'belajar' : r === 'risiko' || r === 'tetapan' ? 'home' : r === 'rekod' ? 'keputusan' : r;
   bar.innerHTML = NAV.map(([k, icon, lbl]) => `<button data-go="${k}" class="${k === cur ? 'on' : ''}" ${k === cur ? 'aria-current="page"' : ''}>${ic(icon, k === cur ? '#2563C9' : '#4A5878', 26, 2)}${esc(t(lbl))}</button>`).join('');
   if (r === 'risiko') { st.calcDone = true; save(); }
+  if (r === 'kenali' || r === 'cegah') { st.seen[r] = true; save(); }
   const ph = document.getElementById('photo');
   if (ph) ph.addEventListener('change', onPhoto);
 }
