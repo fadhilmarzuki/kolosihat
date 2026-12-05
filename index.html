@@ -56,6 +56,7 @@ nav.bar button.on{color:var(--blue);font-weight:900}
 </style>
 <div class="app" id="app"></div>
 <svg class="rb" viewBox="0 0 24 24" aria-hidden="true"><path fill="#2563C9" d="M12 2.5c-2.4 0-4 1.9-4 4.3 0 1.9 1 3.8 2.3 5.7L5.5 20.5l2.9 1.2L12 15.6l3.6 6.1 2.9-1.2-4.8-8c1.3-1.9 2.3-3.8 2.3-5.7 0-2.4-1.6-4.3-4-4.3zm0 2.6c1 0 1.6.8 1.6 1.8 0 1.1-.6 2.4-1.6 3.8-1-1.4-1.6-2.7-1.6-3.8 0-1 .6-1.8 1.6-1.8z"/></svg>
+<div id="sheet" hidden></div>
 <nav class="bar" id="bar" aria-label="Navigasi utama"><div></div></nav>
 
 <style>
@@ -84,6 +85,14 @@ nav.bar button.on{color:var(--blue);font-weight:900}
 .ch .tx .muted{font-size:.85rem}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .btn span small{font-weight:700}
+#sheet{position:fixed;inset:0;z-index:20;background:rgba(19,35,74,.45);display:flex;align-items:flex-end;justify-content:center}
+#sheet[hidden]{display:none}
+.sh{background:#fff;width:100%;max-width:480px;border-radius:28px 28px 0 0;padding:22px 18px max(22px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+.sgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.sopt{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;color:var(--ink);text-decoration:none;font-size:.75rem;font-weight:700;text-align:center;cursor:pointer;padding:4px 0}
+.sopt span{width:56px;height:56px;border-radius:28px;display:flex;align-items:center;justify-content:center}
+.ttl{margin-right:-4px}
+@media (max-width:380px){.pl{display:none}}
 .rows{display:flex;flex-direction:column;gap:10px}
 .li{display:flex;gap:12px;align-items:center}
 .th{width:72px;height:72px;flex:none;border-radius:16px;object-fit:cover;background:#fff;border:1px solid var(--line)}

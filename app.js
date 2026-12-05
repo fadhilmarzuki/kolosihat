@@ -2,12 +2,13 @@
 {
 const S = window.KS_TEXT;
 const KEY = 'kolosihat-v1';
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.1.0';
 const LANGS = ['Bahasa Melayu', 'English', '中文', 'தமிழ்'];
 const LANG_CODE = ['ms', 'en', 'zh', 'ta'];
 const LOCALE = ['ms-MY', 'en-MY', 'zh-MY', 'ta-MY'];
 const FS = [16, 18, 21, 24];
 const VIDEO = 'https://www.youtube.com/watch?v=1w24erOh8I8';
+const SHARE_URL = 'https://fadhilmarzuki.github.io/kolosihat/'; // tukar jika domain/nama repo berubah
 const VIDEO_INTRO = 'https://www.youtube.com/watch?v=gSrvbfky5OU'; // Video penerangan (boleh ditukar)
 const MAPS = 'https://www.google.com/maps/search/klinik+kesihatan';
 const RIB = 'M12 2.5c-2.4 0-4 1.9-4 4.3 0 1.9 1 3.8 2.3 5.7L5.5 20.5l2.9 1.2L12 15.6l3.6 6.1 2.9-1.2-4.8-8c1.3-1.9 2.3-3.8 2.3-5.7 0-2.4-1.6-4.3-4-4.3zm0 2.6c1 0 1.6.8 1.6 1.8 0 1.1-.6 2.4-1.6 3.8-1-1.4-1.6-2.7-1.6-3.8 0-1 .6-1.8 1.6-1.8z';
@@ -32,7 +33,11 @@ const I = {
   clip: '<path d="M9 3h6v3H9zM6 5H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-1"/><path d="m9 14 2 2 4-4"/>',
   check: '<path d="m5 12 5 5 9-10"/>', chev: '<path d="m6 9 6 6 6-6"/>', globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
   pin: '<path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>', cam: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
-  chat: '<path d="M4 20l1.5-4.5A8 8 0 1 1 9 19z"/>'
+  chat: '<path d="M4 20l1.5-4.5A8 8 0 1 1 9 19z"/>',
+  share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',
+  plane: '<path d="M21 3 3 10.5l7 2.5 2.5 7z"/><path d="m10 13 5-5"/>',
+  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  fb: '<path d="M15 3h-2.5A3.5 3.5 0 0 0 9 6.5V10H6.5v3.5H9V21h3.5v-7.5H15l.5-3.5h-3V7a1 1 0 0 1 1-1H15z"/>'
 };
 const ribbon = (c, s) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><path fill="${c}" d="${RIB}"/></svg>`;
 const cassette = (c, tline) => `<svg width="44" height="76" viewBox="0 0 44 76" aria-hidden="true"><rect x="2" y="2" width="40" height="72" rx="9" fill="#F4F2EC" stroke="#C3BEB1"/><rect x="11" y="10" width="22" height="34" rx="3" fill="#fff" stroke="#C3BEB1"/>${c ? '<rect x="13" y="18" width="18" height="3" rx="1" fill="#B42318"/>' : ''}${tline ? `<rect x="13" y="32" width="18" height="3" rx="1" fill="#B42318" fill-opacity="${tline}"/>` : ''}<text x="35.5" y="21.5" font-size="6" font-weight="700" fill="#4A5568">C</text><text x="35.5" y="35.5" font-size="6" font-weight="700" fill="#4A5568">T</text><circle cx="22" cy="58" r="7" fill="#D9D5CA"/></svg>`;
@@ -55,7 +60,8 @@ const tierOf = s => (s >= 4 ? 2 : s >= 2 ? 1 : 0);
 const gate = () => (st.calc.sym ? 'sym' : st.calc.fam ? 'fam' : null);
 
 // ---- paparan ----
-const head = (title, n) => `<div class="ttl"><button class="iconbtn" data-go="home" aria-label="${esc(t('back'))}">${ic(I.back, '#1B2540')}</button><div>${n ? `<div class="chl">${esc(t('chapLbl').replace('{n}', n))}</div>` : ''}<h1>${esc(title)}</h1></div></div>`;
+const shareBtn = lbl => `<button class="pill" data-act="share" aria-label="${esc(t('shareT'))}">${ic(I.share, '#1B2540', 20)}${lbl ? `<span class="pl">${esc(t('shareApp'))}</span>` : ''}</button>`;
+const head = (title, n) => `<div class="ttl"><button class="iconbtn" data-go="home" aria-label="${esc(t('back'))}">${ic(I.back, '#1B2540')}</button><div>${n ? `<div class="chl">${esc(t('chapLbl').replace('{n}', n))}</div>` : ''}<h1>${esc(title)}</h1></div><span style="margin-left:auto">${shareBtn()}</span></div>`;
 const nextBtn = n => n < 5 ? `<button class="btn" data-go="${CH[n].r()}"><span><small style="display:block;font-size:.75rem;opacity:.85">${esc(t('nextCh'))}</small>${esc(t(CH[n].t))}</span>${ic(I.arrow, '#fff', 22, 3)}</button>` : `<div class="card" style="text-align:center"><b>${esc(t('finishT'))}</b></div><button class="btn ghost" data-go="home">${esc(t('home'))}</button>`;
 const vidCard = (href, title, sub, act) => `<a class="video" href="${href}" target="_blank" rel="noopener"${act ? ` data-act="${act}"` : ''}>
       <svg width="100%" height="100%" viewBox="0 0 350 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="position:absolute;inset:0"><circle cx="300" cy="30" r="100" fill="#2563C9" fill-opacity=".55"/><g transform="translate(150 30) scale(4)" opacity=".22"><path fill="#fff" d="${RIB}"/></g></svg>
@@ -70,7 +76,7 @@ V.home = () => {
   return `
   <div class="top">
     <div class="logo">${ribbon('#2563C9', 28)}<span>kolo<b>sihat</b></span></div>
-    <button class="pill" data-go="tetapan" aria-label="${esc(t('settingsAria'))}">${ic(I.globe, '#1B2540', 20)}Aa</button>
+    <div style="display:flex;gap:8px">${shareBtn(true)}<button class="pill" data-go="tetapan" aria-label="${esc(t('settingsAria'))}">${ic(I.globe, '#1B2540', 20)}Aa</button></div>
   </div>
   <div class="stack">
     <section class="hero">
@@ -271,6 +277,27 @@ V.tetapan = () => head(t('setT')) + `<div class="stack">
   <button class="btn" data-go="home">${esc(t('done'))}</button>
 </div>`;
 
+// ---- kongsi ----
+const shareLink = () => { const r = route(); return SHARE_URL + (['kenali', 'risiko', 'panduan', 'cegah'].includes(r) ? '#' + r : ''); };
+function openShare() {
+  const url = shareLink(), msg = t('appShareMsg'), full = msg + ' ' + url, e = encodeURIComponent;
+  const opt = (href, bg, icon, label) => `<a class="sopt" href="${href}" target="_blank" rel="noopener"><span style="background:${bg}">${icon}</span>${esc(label)}</a>`;
+  const el = document.getElementById('sheet');
+  el.innerHTML = `<div class="sh" role="dialog" aria-modal="true" aria-labelledby="shT">
+    <h2 id="shT">${esc(t('shareT'))}</h2><p class="muted">${esc(t('shareSub'))}</p>
+    <div class="sgrid">
+      ${opt('https://wa.me/?text=' + e(full), '#25D366', ic(I.chat, '#fff', 26), 'WhatsApp')}
+      ${opt('https://t.me/share/url?url=' + e(url) + '&text=' + e(msg), '#2AABEE', ic(I.plane, '#fff', 26), 'Telegram')}
+      ${opt('https://www.facebook.com/sharer/sharer.php?u=' + e(url), '#1877F2', ic(I.fb, '#fff', 26), 'Facebook')}
+      <button class="sopt" data-act="copy"><span style="background:#4A5878">${ic(I.link, '#fff', 26)}</span>${esc(t('copyLink'))}</button>
+    </div>
+    <p class="muted" id="cpmsg" role="status" style="text-align:center;min-height:1.5em"></p>
+    ${navigator.share ? `<button class="btn ghost" data-act="native">${ic(I.share, '#1B2540', 22)}${esc(t('moreOpt'))}</button>` : ''}
+    <button class="btn" data-act="closeShare">${esc(t('close'))}</button></div>`;
+  el.hidden = false;
+}
+const closeShare = () => { const el = document.getElementById('sheet'); el.hidden = true; el.innerHTML = ''; };
+
 // ---- navigasi ----
 const NAV = [['home', I.home, 'navHome'], ['belajar', I.book, 'navLearn'], ['panduan', I.scan, 'navTest'], ['keputusan', I.clip, 'navResult']];
 const route = () => { const h = location.hash.slice(1); return V[h] ? h : 'home'; };
@@ -323,6 +350,16 @@ document.addEventListener('click', e => {
   if (d.lang) { st.lang = +d.lang; save(); render(); return; }
   if (d.size) { st.size = +d.size; save(); render(); return; }
   switch (d.act) {
+    case 'share': openShare(); break;
+    case 'closeShare': closeShare(); break;
+    case 'native':
+      navigator.share({ title: 'KoloSihat', text: t('appShareMsg'), url: shareLink() }).then(closeShare).catch(() => {}); break;
+    case 'copy': {
+      const url = shareLink(), done = () => { const m = document.getElementById('cpmsg'); if (m) m.textContent = t('copied'); };
+      const fallback = () => { const ta = document.createElement('textarea'); ta.value = url; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (er) { /* tiada */ } ta.remove(); };
+      try { navigator.clipboard.writeText(url).then(done, fallback); } catch (er) { fallback(); }
+      break;
+    }
     case 'video': st.guideSeen = true; save(); break;
     case 'minus': case 'plus':
       if (timer.id) break;
@@ -341,6 +378,8 @@ document.addEventListener('click', e => {
   }
 });
 
+document.getElementById('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') closeShare(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeShare(); });
 render();
 if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(() => { /* tidak disokong dalam pratonton */ }); }
 }
