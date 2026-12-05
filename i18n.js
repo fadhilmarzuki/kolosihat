@@ -168,9 +168,6 @@ window.KS_TEXT = {
   lPos: ['Positif', 'Positive', '阳性', 'நேர்மறை'],
   lInv: ['Tidak sah', 'Invalid', '无效', 'செல்லாது'],
   lUnsure: ['Tidak pasti', 'Not sure', '不确定', 'உறுதியில்லை'],
-  photoT: ['Simpan gambar kaset (pilihan)', 'Keep a photo of the cassette (optional)', '保存测试卡照片（可选）', 'கேசட்டின் புகைப்படத்தை வைத்திருக்கவும் (விருப்பம்)'],
-  photoHint: ['Gambar kekal dalam telefon anda sahaja. Tunjukkan kepada anggota kesihatan semasa ke klinik.', 'The photo stays on your phone only. Show it to the health staff at the clinic.', '照片只保存在您的手机中，就诊时可出示给医护人员。', 'புகைப்படம் உங்கள் தொலைபேசியில் மட்டுமே இருக்கும். கிளினிக்கில் சுகாதார ஊழியரிடம் காட்டவும்.'],
-  photoBtn: ['Ambil atau pilih gambar', 'Take or choose a photo', '拍照或选择照片', 'புகைப்படம் எடு அல்லது தேர்வு செய்'],
   seeNext: ['Lihat apa perlu dibuat', 'See what to do next', '查看下一步', 'அடுத்து என்ன செய்வது'],
   pickFirst: ['Pilih satu jawapan dahulu.', 'Choose one answer first.', '请先选择一个答案。', 'முதலில் ஒரு பதிலைத் தேர்வு செய்யவும்.'],
 
@@ -182,7 +179,7 @@ window.KS_TEXT = {
          'உங்கள் மலத்தில் மறைந்த இரத்தம் இருக்கலாம். இது புற்றுநோய் நோயறிதல் அல்ல. பாலிப், மூல நோய் அல்லது பிற காரணங்களால் இருக்கலாம்; கொலனோஸ்கோபி மூலம் உறுதிப்படுத்த வேண்டும்.'],
   nextSteps: ['Langkah seterusnya', 'Next steps', '下一步', 'அடுத்த படிகள்'],
   posS: [
-    ['Pergi ke klinik kesihatan berhampiran secepat mungkin. Bawa gambar kaset anda.', 'Go to your nearest health clinic as soon as possible. Bring the photo of your cassette.', '请尽快前往附近的卫生诊所，并带上测试卡照片。', 'விரைவில் அருகிலுள்ள சுகாதார கிளினிக்கிற்குச் செல்லுங்கள். கேசட்டின் புகைப்படத்தை எடுத்துச் செல்லுங்கள்.'],
+    ['Pergi ke klinik kesihatan berhampiran secepat mungkin. Bawa kaset ujian anda.', 'Go to your nearest health clinic as soon as possible. Bring your test cassette.', '请尽快前往附近的卫生诊所，并带上您的测试卡。', 'விரைவில் அருகிலுள்ள சுகாதார கிளினிக்கிற்குச் செல்லுங்கள். உங்கள் சோதனைக் கேசட்டை எடுத்துச் செல்லுங்கள்.'],
     ['Doktor akan menilai dan merujuk anda untuk kolonoskopi.', 'The doctor will assess you and refer you for a colonoscopy.', '医生会为您评估并转介结肠镜检查。', 'மருத்துவர் உங்களைப் பரிசோதித்து கொலனோஸ்கோபிக்குப் பரிந்துரைப்பார்.'],
     ['Hadir ke temujanji kolonoskopi. Pengesanan awal menyelamatkan nyawa.', 'Attend your colonoscopy appointment. Early detection saves lives.', '请按时进行结肠镜检查。及早发现可挽救生命。', 'கொலனோஸ்கோபி சந்திப்பில் கலந்துகொள்ளுங்கள். ஆரம்பத்திலேயே கண்டறிதல் உயிரைக் காக்கும்.']
   ],

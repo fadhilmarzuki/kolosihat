@@ -2,7 +2,7 @@
 {
 const S = window.KS_TEXT;
 const KEY = 'kolosihat-v1';
-const APP_VERSION = '1.1.0';
+const APP_VERSION = '1.1.1';
 const LANGS = ['Bahasa Melayu', 'English', '中文', 'தமிழ்'];
 const LANG_CODE = ['ms', 'en', 'zh', 'ta'];
 const LOCALE = ['ms-MY', 'en-MY', 'zh-MY', 'ta-MY'];
@@ -13,11 +13,12 @@ const VIDEO_INTRO = 'https://www.youtube.com/watch?v=gSrvbfky5OU'; // Video pene
 const MAPS = 'https://www.google.com/maps/search/klinik+kesihatan';
 const RIB = 'M12 2.5c-2.4 0-4 1.9-4 4.3 0 1.9 1 3.8 2.3 5.7L5.5 20.5l2.9 1.2L12 15.6l3.6 6.1 2.9-1.2-4.8-8c1.3-1.9 2.3-3.8 2.3-5.7 0-2.4-1.6-4.3-4-4.3zm0 2.6c1 0 1.6.8 1.6 1.8 0 1.1-.6 2.4-1.6 3.8-1-1.4-1.6-2.7-1.6-3.8 0-1 .6-1.8 1.6-1.8z';
 
-const DEF = { lang: 0, size: 1, calc: { sym: 0, fam: 0, age: 1, sex: 1, smoke: 0, dm: 0 }, calcDone: false, guideSeen: false, ticks: [false, false, false, false, false], timerDone: false, timerMin: 5, res: null, resDate: null, photo: null, seen: { kenali: false, cegah: false } };
+const DEF = { lang: 0, size: 1, calc: { sym: 0, fam: 0, age: 1, sex: 1, smoke: 0, dm: 0 }, calcDone: false, guideSeen: false, ticks: [false, false, false, false, false], timerDone: false, timerMin: 5, res: null, resDate: null, seen: { kenali: false, cegah: false } };
 let st;
 try { st = Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { st = Object.assign({}, DEF); }
 st.calc = Object.assign({}, DEF.calc, st.calc);
 st.seen = Object.assign({}, DEF.seen, st.seen);
+delete st.photo; // fungsi gambar dibuang dalam v1.1.1
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* storan penuh atau disekat */ } };
 
 const t = k => { const v = S[k]; return Array.isArray(v) ? v[st.lang] : k; };
@@ -220,12 +221,6 @@ V.rekod = () => {
     ${ch('pos', true, .45, t('lPos'), t('oPos'))}
     ${ch('inv', false, 0, t('lInv'), t('oInv'))}
     ${ch('unsure', null, 0, t('lUnsure'), t('oUnsure'))}
-    <section class="card stack" style="gap:10px">
-      <h2>${esc(t('photoT'))}</h2>
-      <p class="muted">${esc(t('photoHint'))}</p>
-      ${st.photo ? `<img class="photo" src="${st.photo}" alt="">` : ''}
-      <label class="btn ghost filebtn">${ic(I.cam, '#1B2540', 24)}${esc(t('photoBtn'))}<input type="file" accept="image/*" capture="environment" id="photo"></label>
-    </section>
     <p class="muted" id="pmsg" role="status"></p>
     <button class="btn" data-act="saveRes">${esc(t('seeNext'))}${ic(I.arrow, '#fff', 22, 3)}</button>
   </div>`;
@@ -238,13 +233,12 @@ V.keputusan = () => {
   const df = x => x.toLocaleDateString(LOCALE[st.lang], { day: 'numeric', month: 'long', year: 'numeric' });
   const wa = `https://wa.me/?text=${encodeURIComponent(t('shareMsg'))}`;
   const shareBtn = `<a class="btn wa" href="${wa}" target="_blank" rel="noopener">${ic(I.chat, '#145A32', 22)}${esc(t('share'))}</a>`;
-  const photo = st.photo ? `<img class="photo" src="${st.photo}" alt="">` : '';
   let body;
   if (r === 'pos' || r === 'unsure') {
     body = `<section class="card stack" style="border:2px solid #E7B3AC;gap:12px">
       <span class="badge" style="background:#B42318">${esc(r === 'pos' ? t('lPos') : t('lUnsure'))}</span>
       <h2 style="font-size:1.35rem">${esc(r === 'pos' ? t('posT') : t('unsureT'))}</h2>
-      <p class="muted">${esc(t('posB'))}</p>${photo}</section>
+      <p class="muted">${esc(t('posB'))}</p></section>
       <section class="card"><h2>${esc(t('nextSteps'))}</h2><ol class="next">${tl('posS').map(x => `<li>${esc(x)}</li>`).join('')}</ol></section>
       <a class="btn" href="${MAPS}" target="_blank" rel="noopener">${ic(I.pin, '#fff', 22)}${esc(t('findClinic'))}</a>`;
   } else if (r === 'neg') {
@@ -253,12 +247,12 @@ V.keputusan = () => {
       <span class="badge" style="background:#1F6B48">${esc(t('lNeg'))}</span>
       <h2 style="font-size:1.35rem">${esc(t('negT'))}</h2>
       <p class="muted">${esc(t('negB'))}</p>
-      <p style="background:#E8F5EC;border-radius:14px;padding:12px;color:#145A32">${esc(t('nextTest'))} <b style="white-space:nowrap">${esc(df(nx))}</b></p>${photo}</section>`;
+      <p style="background:#E8F5EC;border-radius:14px;padding:12px;color:#145A32">${esc(t('nextTest'))} <b style="white-space:nowrap">${esc(df(nx))}</b></p></section>`;
   } else {
     body = `<section class="card stack" style="border:2px solid #F2D3A8;gap:12px">
       <span class="badge" style="background:#8A4B08">${esc(t('lInv'))}</span>
       <h2 style="font-size:1.35rem">${esc(t('invT'))}</h2>
-      <p class="muted">${esc(t('invB'))}</p><p>${esc(t('getKit'))}</p>${photo}</section>
+      <p class="muted">${esc(t('invB'))}</p><p>${esc(t('getKit'))}</p></section>
       <button class="btn" data-act="redo">${esc(t('redo'))}</button>`;
   }
   return head(t('c4T'), 4) + `<div class="stack">${body}${shareBtn}
@@ -311,8 +305,6 @@ function render() {
   bar.innerHTML = NAV.map(([k, icon, lbl]) => `<button data-go="${k}" class="${k === cur ? 'on' : ''}" ${k === cur ? 'aria-current="page"' : ''}>${ic(icon, k === cur ? '#2563C9' : '#4A5878', 26, 2)}${esc(t(lbl))}</button>`).join('');
   if (r === 'risiko') { st.calcDone = true; save(); }
   if (r === 'kenali' || r === 'cegah') { st.seen[r] = true; save(); }
-  const ph = document.getElementById('photo');
-  if (ph) ph.addEventListener('change', onPhoto);
 }
 const go = r => { if (location.hash.slice(1) === r) { render(); } else { location.hash = r; } window.scrollTo(0, 0); };
 window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
@@ -325,18 +317,6 @@ function tick() {
     const m = document.getElementById('tmsg'); if (m) m.innerHTML = `<b style="color:#1F6B48">${esc(t('tDone'))}</b>`;
     try { navigator.vibrate && navigator.vibrate([300, 150, 300]); } catch (e) { /* tiada getaran */ }
   }
-}
-
-function onPhoto(e) {
-  const f = e.target.files && e.target.files[0]; if (!f) return;
-  const img = new Image(), url = URL.createObjectURL(f);
-  img.onload = () => {
-    const k = Math.min(1, 720 / Math.max(img.width, img.height));
-    const cv = document.createElement('canvas'); cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
-    cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
-    st.photo = cv.toDataURL('image/jpeg', 0.75); URL.revokeObjectURL(url); save(); render();
-  };
-  img.src = url;
 }
 
 document.addEventListener('click', e => {
@@ -374,7 +354,7 @@ document.addEventListener('click', e => {
       if (!pick) { const m = document.getElementById('pmsg'); if (m) m.textContent = t('pickFirst'); break; }
       st.res = pick; st.resDate = Date.now(); save(); go('keputusan'); break;
     case 'redo':
-      st.res = null; st.resDate = null; st.photo = null; st.ticks = [false, false, false, false, false]; st.timerDone = false; pick = null; save(); go('panduan'); break;
+      st.res = null; st.resDate = null; st.ticks = [false, false, false, false, false]; st.timerDone = false; pick = null; save(); go('panduan'); break;
   }
 });
 
