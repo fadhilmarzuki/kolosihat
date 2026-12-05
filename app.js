@@ -2,7 +2,7 @@
 {
 const S = window.KS_TEXT;
 const KEY = 'kolosihat-v1';
-const APP_VERSION = '1.1.1';
+const APP_VERSION = '1.2.0';
 const LANGS = ['Bahasa Melayu', 'English', '中文', 'தமிழ்'];
 const LANG_CODE = ['ms', 'en', 'zh', 'ta'];
 const LOCALE = ['ms-MY', 'en-MY', 'zh-MY', 'ta-MY'];
@@ -11,13 +11,18 @@ const VIDEO = 'https://www.youtube.com/watch?v=1w24erOh8I8';
 const SHARE_URL = 'https://fadhilmarzuki.github.io/kolosihat/'; // tukar jika domain/nama repo berubah
 const VIDEO_INTRO = 'https://www.youtube.com/watch?v=gSrvbfky5OU'; // Video penerangan (boleh ditukar)
 const MAPS = 'https://www.google.com/maps/search/klinik+kesihatan';
+// Surat rujukan: nama organisasi yang dicadangkan (tertakluk persetujuan NCSM). Tukar LETTER_DRAFT kepada false selepas diluluskan.
+const ORG = 'Persatuan Kanser Kebangsaan Malaysia (NCSM)';
+const ORG_EN = 'National Cancer Society Malaysia';
+const LETTER_DRAFT = true;
 const RIB = 'M12 2.5c-2.4 0-4 1.9-4 4.3 0 1.9 1 3.8 2.3 5.7L5.5 20.5l2.9 1.2L12 15.6l3.6 6.1 2.9-1.2-4.8-8c1.3-1.9 2.3-3.8 2.3-5.7 0-2.4-1.6-4.3-4-4.3zm0 2.6c1 0 1.6.8 1.6 1.8 0 1.1-.6 2.4-1.6 3.8-1-1.4-1.6-2.7-1.6-3.8 0-1 .6-1.8 1.6-1.8z';
 
-const DEF = { lang: 0, size: 1, calc: { sym: 0, fam: 0, age: 1, sex: 1, smoke: 0, dm: 0 }, calcDone: false, guideSeen: false, ticks: [false, false, false, false, false], timerDone: false, timerMin: 5, res: null, resDate: null, seen: { kenali: false, cegah: false } };
+const DEF = { lang: 0, size: 1, calc: { sym: 0, fam: 0, age: 1, sex: 1, smoke: 0, dm: 0 }, calcDone: false, guideSeen: false, ticks: [false, false, false, false, false], timerDone: false, timerMin: 5, res: null, resDate: null, seen: { kenali: false, cegah: false }, ref: { name: '', ic: '', tel: '' } };
 let st;
 try { st = Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { st = Object.assign({}, DEF); }
 st.calc = Object.assign({}, DEF.calc, st.calc);
 st.seen = Object.assign({}, DEF.seen, st.seen);
+st.ref = Object.assign({}, DEF.ref, st.ref);
 delete st.photo; // fungsi gambar dibuang dalam v1.1.1
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* storan penuh atau disekat */ } };
 
@@ -69,6 +74,8 @@ const vidCard = (href, title, sub, act) => `<a class="video" href="${href}" targ
       <span class="play">${ic('<path d="M8 5v14l11-7z" fill="#13234A" stroke="none"/>', '#13234A', 26)}</span>
       <span style="position:relative;font-weight:800;line-height:1.3">${esc(title)}</span>
       <span style="position:relative;font-size:.8rem;color:#C9D8F0">${esc(sub)}</span></a>`;
+
+const refBtn = () => `<button class="btn" data-go="surat">${ic(I.clip, '#fff', 22)}${esc(t('refBtn'))}</button>`;
 
 const V = {};
 V.home = () => {
@@ -153,7 +160,7 @@ V.risiko = () => {
     result = `<section class="res" style="background:#9E2A1F" aria-live="polite">
       <div style="font-size:1.5rem;font-weight:900">${esc(t(g + 'T'))}</div>
       <p>${esc(t(g + 'B'))}</p></section>`;
-    next = `<img class="wide" src="img/klinik.jpg" alt="" loading="lazy" style="border-radius:24px"><a class="btn" href="${MAPS}" target="_blank" rel="noopener">${ic(I.pin, '#fff', 22)}${esc(t('findClinic'))}</a>`;
+    next = `<img class="wide" src="img/klinik.jpg" alt="" loading="lazy" style="border-radius:24px">${refBtn()}<a class="btn ghost" href="${MAPS}" target="_blank" rel="noopener">${ic(I.pin, '#1B2540', 22)}${esc(t('findClinic'))}</a>`;
   } else {
     const s = apcs(), tr = tierOf(s), bg = ['#1F6B48', '#2563C9', '#9E2A1F'][tr];
     result = `<section class="res" style="background:${bg}" aria-live="polite">
@@ -240,7 +247,9 @@ V.keputusan = () => {
       <h2 style="font-size:1.35rem">${esc(r === 'pos' ? t('posT') : t('unsureT'))}</h2>
       <p class="muted">${esc(t('posB'))}</p></section>
       <section class="card"><h2>${esc(t('nextSteps'))}</h2><ol class="next">${tl('posS').map(x => `<li>${esc(x)}</li>`).join('')}</ol></section>
-      <a class="btn" href="${MAPS}" target="_blank" rel="noopener">${ic(I.pin, '#fff', 22)}${esc(t('findClinic'))}</a>`;
+      <div class="tip">${ic(I.cam, '#8A4B08', 24)}<span>${esc(t('photoTip'))}</span></div>
+      ${refBtn()}
+      <a class="btn ghost" href="${MAPS}" target="_blank" rel="noopener">${ic(I.pin, '#1B2540', 22)}${esc(t('findClinic'))}</a>`;
   } else if (r === 'neg') {
     const nx = new Date(d); nx.setFullYear(nx.getFullYear() + 1);
     body = `<section class="card stack" style="border:2px solid #B9DFC8;gap:12px">
@@ -258,6 +267,76 @@ V.keputusan = () => {
   return head(t('c4T'), 4) + `<div class="stack">${body}${shareBtn}
     <p class="note">${esc(t('recordedOn'))} ${esc(df(d))}</p>
     ${nextBtn(4)}</div>`;
+};
+
+// ---- surat rujukan (dijana dalam telefon; tiada data dihantar) ----
+let letterView = false;
+const refReasons = () => {
+  const out = [];
+  if (st.calcDone && st.calc.sym) out.push('Mempunyai gejala atau tanda amaran kanser kolorektal (dilaporkan sendiri).');
+  if (st.calcDone && st.calc.fam) out.push('Ada ahli keluarga terdekat (ibu, bapa, adik-beradik atau anak) yang pernah menghidap kanser kolorektal.');
+  const d = st.resDate ? new Date(st.resDate).toLocaleDateString('ms-MY', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+  if (st.res === 'pos') out.push(`Keputusan ujian iFOBT kendiri di rumah: POSITIF, dibaca sendiri oleh pengguna${d ? ' pada ' + d : ''}.`);
+  if (st.res === 'unsure') out.push(`Keputusan ujian iFOBT kendiri di rumah: TIDAK PASTI, dibaca sendiri oleh pengguna${d ? ' pada ' + d : ''}.`);
+  return out;
+};
+const icDigits = s => String(s).replace(/\D/g, '');
+const icFmt = s => { const d = icDigits(s); return d.length === 12 ? `${d.slice(0, 6)}-${d.slice(6, 8)}-${d.slice(8)}` : s; };
+// Umur dan jantina daripada No. KP (YYMMDD-PB-###G); null jika tarikh tidak sah
+const icInfo = s => {
+  const d = icDigits(s); if (d.length !== 12) return null;
+  const yy = +d.slice(0, 2), mm = +d.slice(2, 4), dd = +d.slice(4, 6), now = new Date();
+  let y = 2000 + yy; if (y > now.getFullYear()) y -= 100;
+  const b = new Date(y, mm - 1, dd);
+  if (b.getMonth() !== mm - 1 || b.getDate() !== dd) return null;
+  let age = now.getFullYear() - y; if (now < new Date(now.getFullYear(), mm - 1, dd)) age--;
+  return { age, sex: +d[11] % 2 ? 'Lelaki' : 'Perempuan' };
+};
+const refNo = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return `KS-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${icDigits(st.ref.ic).slice(-4)}`; };
+V.surat = () => {
+  const rs = refReasons(), r = st.ref;
+  if (!rs.length) return head(t('refT')) + `<div class="stack"><div class="card"><p>${esc(t('noRef'))}</p></div><button class="btn" data-go="risiko">${esc(t('c2T'))}</button><button class="btn ghost" data-go="rekod">${esc(t('c4T'))}</button></div>`;
+  const ready = r.name && icDigits(r.ic).length === 12 && r.tel;
+  if (!letterView || !ready) {
+    const f = (id, lbl, val, attrs) => `<label class="fld"><span>${esc(lbl)}</span><input id="${id}" value="${esc(val)}" ${attrs}></label>`;
+    return head(t('refT')) + `<div class="stack">
+      <p>${esc(t('refIntro'))}</p>
+      <section class="card stack" style="gap:14px">
+        ${f('fName', t('nameLbl'), r.name, 'autocomplete="name" maxlength="80"')}
+        ${f('fIc', t('icLbl'), r.ic ? icFmt(r.ic) : '', 'inputmode="numeric" autocomplete="off" maxlength="14" placeholder="700101-02-1234"')}
+        ${f('fTel', t('telLbl'), r.tel, 'type="tel" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="012-345 6789"')}
+        <p class="muted" id="fmsg" role="alert" style="margin:0;color:var(--danger)"></p>
+      </section>
+      <p class="note">${esc(t('privNote'))}</p>
+      <button class="btn" data-act="mkRef">${esc(t('makeLetter'))}${ic(I.arrow, '#fff', 22, 3)}</button>
+      ${r.name || r.ic || r.tel ? `<button class="btn ghost" data-act="clearRef">${esc(t('clearRef'))}</button>` : ''}
+    </div>`;
+  }
+  const info = icInfo(r.ic), today = new Date().toLocaleDateString('ms-MY', { day: 'numeric', month: 'long', year: 'numeric' });
+  const g = gate(), s = apcs(), extra = [];
+  if (st.calcDone && !g) extra.push(`Skor risiko APCS: ${s} / 7 (${S.tier[0][tierOf(s)]}).`);
+  if (st.calcDone && st.calc.dm) extra.push('Pengguna melaporkan menghidap diabetes.');
+  const row = (k, v) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`;
+  return head(t('refT')).replace('class="ttl"', 'class="ttl noprint"') + `<div class="stack">
+    <p class="muted noprint">${esc(t('showLetter'))}</p>
+    <article class="letter" lang="ms">
+      <header><div class="lh">${ribbon('#2563C9', 34)}<div><b>${esc(ORG)}</b><small>${esc(ORG_EN)}</small><small>Program Saringan Kendiri Kanser Kolorektal di Rumah</small></div></div></header>
+      <table class="meta">${row('No. rujukan', refNo())}${row('Tarikh', today)}</table>
+      <p>Kepada:<br>Pegawai Perubatan<br>Klinik Kesihatan / Klinik Swasta</p>
+      <p>Tuan/Puan,</p>
+      <h3>RUJUKAN UNTUK PENILAIAN LANJUT KANSER KOLOREKTAL</h3>
+      <table class="meta">${row('Nama', r.name)}${row('No. KP', icFmt(r.ic))}${info ? row('Umur / Jantina', `${info.age} tahun / ${info.sex}`) : ''}${row('No. telefon', r.tel)}</table>
+      <p>Individu di atas telah menggunakan aplikasi KoloSihat dan dinasihatkan untuk berjumpa doktor atas sebab berikut:</p>
+      <ol>${rs.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
+      ${extra.length ? `<p>Maklumat tambahan:</p><ul>${extra.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+      <p>Mohon jasa baik tuan/puan untuk menilai individu ini dan mempertimbangkan rujukan kolonoskopi mengikut garis panduan klinikal semasa.</p>
+      <p>Sekian, terima kasih.</p>
+      <p class="fine">Maklumat dalam surat ini diisi sendiri oleh pengguna melalui aplikasi KoloSihat dan belum disahkan oleh pengamal perubatan. Surat ini bukan diagnosis. Dijana secara automatik oleh KoloSihat versi ${APP_VERSION}; tandatangan tidak diperlukan.${LETTER_DRAFT ? ' [Draf prototaip: format dan nama organisasi tertakluk kepada persetujuan NCSM.]' : ''}</p>
+    </article>
+    <button class="btn noprint" data-act="print">${esc(t('printLetter'))}</button>
+    <button class="btn ghost noprint" data-act="editRef">${esc(t('editLetter'))}</button>
+    <a class="btn ghost noprint" href="${MAPS}" target="_blank" rel="noopener">${ic(I.pin, '#1B2540', 22)}${esc(t('findClinic'))}</a>
+  </div>`;
 };
 
 V.tetapan = () => head(t('setT')) + `<div class="stack">
@@ -301,13 +380,13 @@ function render() {
   document.documentElement.style.setProperty('--fs', FS[st.size] + 'px');
   const r = route();
   app.innerHTML = V[r]();
-  const cur = r === 'kenali' || r === 'cegah' ? 'belajar' : r === 'risiko' || r === 'tetapan' ? 'home' : r === 'rekod' ? 'keputusan' : r;
+  const cur = r === 'kenali' || r === 'cegah' ? 'belajar' : r === 'risiko' || r === 'tetapan' ? 'home' : r === 'rekod' || r === 'surat' ? 'keputusan' : r;
   bar.innerHTML = NAV.map(([k, icon, lbl]) => `<button data-go="${k}" class="${k === cur ? 'on' : ''}" ${k === cur ? 'aria-current="page"' : ''}>${ic(icon, k === cur ? '#2563C9' : '#4A5878', 26, 2)}${esc(t(lbl))}</button>`).join('');
   if (r === 'risiko') { st.calcDone = true; save(); }
   if (r === 'kenali' || r === 'cegah') { st.seen[r] = true; save(); }
 }
 const go = r => { if (location.hash.slice(1) === r) { render(); } else { location.hash = r; } window.scrollTo(0, 0); };
-window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
+window.addEventListener('hashchange', () => { if (route() !== 'surat') letterView = false; render(); window.scrollTo(0, 0); });
 
 function tick() {
   timer.left = Math.max(0, timer.left - 1);
@@ -353,6 +432,16 @@ document.addEventListener('click', e => {
     case 'saveRes':
       if (!pick) { const m = document.getElementById('pmsg'); if (m) m.textContent = t('pickFirst'); break; }
       st.res = pick; st.resDate = Date.now(); save(); go('keputusan'); break;
+    case 'mkRef': {
+      const v = id => (document.getElementById(id)?.value || '').trim();
+      const name = v('fName'), icv = v('fIc'), tel = v('fTel'), m = document.getElementById('fmsg');
+      const err = !name ? 'errName' : icDigits(icv).length !== 12 ? 'errIc' : !/^\+?[\d\s-]{9,16}$/.test(tel) || icDigits(tel).length < 9 ? 'errTel' : null;
+      if (err) { if (m) m.textContent = t(err); break; }
+      st.ref = { name, ic: icDigits(icv), tel }; save(); letterView = true; render(); window.scrollTo(0, 0); break;
+    }
+    case 'editRef': letterView = false; render(); break;
+    case 'clearRef': st.ref = { name: '', ic: '', tel: '' }; save(); letterView = false; render(); { const m = document.getElementById('fmsg'); if (m) { m.style.color = '#1F6B48'; m.textContent = t('cleared'); } } break;
+    case 'print': window.print(); break;
     case 'redo':
       st.res = null; st.resDate = null; st.ticks = [false, false, false, false, false]; st.timerDone = false; pick = null; save(); go('panduan'); break;
   }

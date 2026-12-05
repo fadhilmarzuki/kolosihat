@@ -93,6 +93,21 @@ nav.bar button.on{color:var(--blue);font-weight:900}
 .sopt span{width:56px;height:56px;border-radius:28px;display:flex;align-items:center;justify-content:center}
 .ttl{margin-right:-4px}
 @media (max-width:380px){.pl{display:none}}
+.fld{display:flex;flex-direction:column;gap:6px;font-weight:800}
+.fld input{min-height:54px;border:2px solid var(--line);border-radius:16px;padding:0 14px;background:#fff;font-weight:700}
+.fld input:focus{outline:3px solid var(--soft);border-color:var(--blue)}
+.letter{background:#fff;color:#111;border:1px solid var(--line);border-radius:12px;padding:20px 18px;font-weight:500;line-height:1.5}
+.letter p{margin:0 0 10px}.letter ol,.letter ul{margin:0 0 10px}
+.letter header{border-bottom:2px solid #2563C9;padding-bottom:10px;margin-bottom:12px}
+.letter .lh{display:flex;gap:10px;align-items:center;text-align:left}
+.letter .lh b{display:block;font-size:1.02rem}.letter .lh small{display:block;font-size:.78rem;color:#444}
+.letter h3{font-size:.95rem;text-decoration:underline;margin:12px 0;text-align:left}
+.letter .meta{border-collapse:collapse;margin:8px 0;text-align:left}
+.letter .meta th{font-weight:700;padding:2px 12px 2px 0;vertical-align:top;white-space:nowrap}
+.letter .meta td{padding:2px 0;word-break:break-word}
+.letter ol,.letter ul{padding-left:1.3em}
+.letter .fine{font-size:.75rem;color:#555;border-top:1px solid #ddd;padding-top:8px;margin-top:16px}
+@media print{body{background:#fff}nav.bar,.rb,#sheet,.noprint{display:none!important}#app{padding:0!important;max-width:none!important}.letter{border:0;padding:0;font-size:12pt;text-align:justify}.letter .fine{font-size:9pt}}
 .rows{display:flex;flex-direction:column;gap:10px}
 .li{display:flex;gap:12px;align-items:center}
 .th{width:72px;height:72px;flex:none;border-radius:16px;object-fit:cover;background:#fff;border:1px solid var(--line)}
