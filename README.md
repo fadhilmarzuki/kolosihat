@@ -37,7 +37,9 @@ Gambar diambil daripada app ColorApp (2018) dan sumber pendidikan kesihatan buka
 
 - Gambar Wikimedia Commons (`polip`, `kolonoskopi`, `spesimen`): rekod nama pencipta dan lesen (biasanya CC BY-SA) untuk atribusi penuh.
 - Rajah langkah ujian (`langkah-*`): diadaptasi daripada risalah kit iFOBT; dapatkan kebenaran pengeluar atau lukis semula.
-- `senam`, `klinik`: foto program/fasiliti KKM; pastikan persetujuan individu yang kelihatan.
+- `senam`: foto program KKM; pastikan persetujuan individu yang kelihatan.
+- `klinik`, `klinik-udara`: KK Bandar Sungai Petani.
+- `langkah-titis`, `langkah-baca`: ilustrasi disediakan oleh Dr Fadhil.
 - Gambar stok lain: sahkan lesen atau gantikan dengan ilustrasi asli.
 
 Tidak digunakan: gambar bertera air Utusan Online, gambar berlabel Shutterstock, dan foto sesi konsultasi/ruang menunggu yang menunjukkan wajah pesakit dan anggota.

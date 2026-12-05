@@ -79,7 +79,8 @@ nav.bar button.on{color:var(--blue);font-weight:900}
 .th{width:72px;height:72px;flex:none;border-radius:16px;object-fit:cover;background:#fff;border:1px solid var(--line)}
 .th-empty{display:flex;align-items:center;justify-content:center;background:var(--soft)}
 .wide{width:100%;border-radius:18px;display:block}
-.sth{width:88px;height:88px;flex:none;border-radius:12px;object-fit:contain;background:#fff;border:1px solid var(--line);margin-left:auto}
+.stx{display:flex;flex-direction:column;gap:10px;flex:1}
+.sth{width:100%;max-width:260px;aspect-ratio:4/3;border-radius:14px;object-fit:contain;background:#fff;border:1px solid var(--line)}
 .gfx{border:1px dashed var(--line);border-radius:16px;padding:10px 14px;background:#fff}
 .gfx summary{cursor:pointer;font-weight:800;color:var(--muted);min-height:32px}
 .gfx[open]{display:flex;flex-direction:column;gap:10px}
@@ -98,11 +99,11 @@ nav.bar button.on{color:var(--blue);font-weight:900}
 .res small{font-size:.8rem;opacity:.85}
 .video{position:relative;border-radius:24px;background:#13234A;color:#fff;padding:18px;min-height:190px;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;overflow:hidden;text-decoration:none}
 .video .play{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:32px;background:#fff;display:flex;align-items:center;justify-content:center}
-.step{display:flex;gap:14px;align-items:center;padding:12px 0;border:0;border-bottom:1px solid var(--line);background:none;width:100%;text-align:left;cursor:pointer}
+.step{display:flex;gap:14px;align-items:flex-start;padding:12px 0;border:0;border-bottom:1px solid var(--line);background:none;width:100%;text-align:left;cursor:pointer}
 .step:last-child{border-bottom:0}
 .step .n{width:36px;height:36px;flex:none;border-radius:18px;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:900;color:var(--muted)}
 .step[aria-pressed=true] .n{background:#1F6B48;border-color:#1F6B48;color:#fff}
-.step[aria-pressed=true] span:last-child{color:var(--muted);text-decoration:line-through;text-decoration-thickness:1px}
+.step[aria-pressed=true] .stx>span{color:var(--muted);text-decoration:line-through;text-decoration-thickness:1px}
 .timer{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .clock{font-size:2.2rem;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
 .round{width:48px;height:48px;border-radius:24px;border:2px solid var(--line);background:#fff;font-size:1.4rem;font-weight:900;cursor:pointer}

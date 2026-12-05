@@ -85,7 +85,7 @@ const IMG = {
   l2: ['', 'keluarga', 'rokok', 'gula-darah', 'obesiti', 'daging', ''],
   l3: ['', 'sembelit', 'sakit-buang-air', 'sakit-perut', 'hilang-selera', 'letih'],
   l5: ['senam', 'buah-sayur', 'pinggan-sihat', 'lemak', 'air', 'berhenti-rokok', 'timbang', 'tekanan-darah'],
-  steps: ['langkah-tisu', 'langkah-cucuk', 'langkah-tutup', '', '']
+  steps: ['langkah-tisu', 'langkah-cucuk', 'langkah-tutup', 'langkah-titis', 'langkah-baca']
 };
 const pic = (n, cls = 'th') => n ? `<img class="${cls}" src="img/${n}.jpg" alt="" loading="lazy">` : `<span class="${cls} th-empty" aria-hidden="true">${ribbon('#2563C9', 28)}</span>`;
 V.belajar = () => {
@@ -97,7 +97,7 @@ V.belajar = () => {
     ${acc(t('l2T'), rows(tl('l2'), IMG.l2))}
     ${acc(t('l3T'), rows(tl('l3'), IMG.l3) + `<div class="tip" style="background:#FDECEA;color:#7A1A14">${ic(I.alert, '#9E2A1F', 24)}<span>${esc(t('l3N'))}</span></div>`)}
     ${acc(t('l5T'), rows(tl('l5'), IMG.l5))}
-    ${acc(t('l4T'), `<img class="wide" src="img/klinik.jpg" alt="" loading="lazy"><p>${esc(t('l4B'))}</p>`)}
+    ${acc(t('l4T'), `<img class="wide" src="img/klinik-udara.jpg" alt="" loading="lazy"><p>${esc(t('l4B'))}</p>`)}
     <button class="btn" data-go="risiko">${esc(t('tRisk'))}${ic(I.arrow, '#fff', 22, 3)}</button>
     <details class="gfx"><summary>${esc(t('credT'))}</summary><p class="note" style="text-align:left">${esc(t('credB'))}</p></details>
   </div>`;
@@ -150,7 +150,7 @@ V.panduan = () => {
     </a>
     <p class="muted">${esc(t('tapHint'))}</p>
     <div class="card" style="padding:4px 16px">
-      ${steps.map((s, i) => `<button class="step" data-tick="${i}" aria-pressed="${st.ticks[i]}"><span class="n">${st.ticks[i] ? ic(I.check, '#fff', 18, 3.2) : i + 1}</span><span>${esc(s)}</span>${IMG.steps[i] ? `<img class="sth" src="img/${IMG.steps[i]}.jpg" alt="" loading="lazy">` : ''}</button>`).join('')}
+      ${steps.map((s, i) => `<button class="step" data-tick="${i}" aria-pressed="${st.ticks[i]}"><span class="n">${st.ticks[i] ? ic(I.check, '#fff', 18, 3.2) : i + 1}</span><span class="stx"><span>${esc(s)}</span>${IMG.steps[i] ? `<img class="sth" src="img/${IMG.steps[i]}.jpg" alt="" loading="lazy">` : ''}</span></button>`).join('')}
     </div>
     <div class="tip">${ic(I.alert, '#8A4B08', 24)}<span>${esc(t('tip'))}</span></div>
     <section class="card stack" style="gap:10px">
