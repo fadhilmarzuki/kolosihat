@@ -18,7 +18,7 @@ window.KS_TEXT = {
   tLearn: ['Kenali kanser usus', 'About bowel cancer', '认识大肠癌', 'குடல் புற்றுநோய் பற்றி'],
   tTest: ['Rekod keputusan kit', 'Record kit result', '记录测试结果', 'கிட் முடிவைப் பதிவு செய்'],
   alert: ['Ada darah dalam najis? Jangan tunggu, jumpa doktor segera.', "Blood in your stool? Don't wait, see a doctor now.", '粪便带血？别等了，请立即就医。', 'மலத்தில் இரத்தம்? காத்திருக்க வேண்டாம், உடனே மருத்துவரை அணுகவும்.'],
-  disclaimer: ['App ini bukan pengganti doktor. Prototaip Fasa 1.', 'This app does not replace a doctor. Phase 1 prototype.', '本应用不能取代医生。第一阶段原型。', 'இந்தச் செயலி மருத்துவருக்கு மாற்று அல்ல. கட்டம் 1 முன்மாதிரி.'],
+  disclaimer: ['App ini bukan pengganti doktor.', 'This app does not replace a doctor.', '本应用不能取代医生。', 'இந்தச் செயலி மருத்துவருக்கு மாற்று அல்ல.'],
   navHome: ['Utama', 'Home', '主页', 'முகப்பு'],
   navLearn: ['Belajar', 'Learn', '了解', 'கற்க'],
   navTest: ['Ujian', 'Test', '测试', 'சோதனை'],
@@ -27,6 +27,7 @@ window.KS_TEXT = {
 
   vidT: ['Video penerangan: Kanser Kolorektal', 'Explainer video: Colorectal Cancer', '讲解视频：大肠癌', 'விளக்க வீடியோ: பெருங்குடல் புற்றுநோய்'],
   vidBy: ['Oleh Dr Fadhil Marzuki · Tonton di YouTube', 'By Dr Fadhil Marzuki · Watch on YouTube', 'Dr Fadhil Marzuki 讲解 · 在YouTube观看', 'Dr Fadhil Marzuki · YouTube-இல் பார்க்க'],
+  verLbl: ['Versi', 'Version', '版本', 'பதிப்பு'],
   journeyT: ['Panduan anda, langkah demi langkah', 'Your guide, step by step', '您的逐步指南', 'படிப்படியான உங்கள் வழிகாட்டி'],
   chapLbl: ['Bab {n} daripada 5', 'Part {n} of 5', '第{n}部分（共5部分）', 'பகுதி {n} / 5'],
   c1T: ['Apa itu kanser kolorektal?', 'What is colorectal cancer?', '什么是大肠癌？', 'பெருங்குடல் புற்றுநோய் என்றால் என்ன?'],

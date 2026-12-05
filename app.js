@@ -2,6 +2,7 @@
 {
 const S = window.KS_TEXT;
 const KEY = 'kolosihat-v1';
+const APP_VERSION = '1.0.0';
 const LANGS = ['Bahasa Melayu', 'English', '中文', 'தமிழ்'];
 const LANG_CODE = ['ms', 'en', 'zh', 'ta'];
 const LOCALE = ['ms-MY', 'en-MY', 'zh-MY', 'ta-MY'];
@@ -88,7 +89,7 @@ V.home = () => {
         ${ic('<path d="m9 6 6 6-6 6"/>', '#4A5878', 22, 2.4)}</button></li>`).join('')}
     </ol>
     <button class="alert" data-go="kenali" style="font:inherit;text-align:left;cursor:pointer">${ic(I.alert, '#C2452F', 28, 2.4)}<span>${esc(t('alert'))}</span></button>
-    <p class="note">${esc(t('disclaimer'))}</p>
+    <p class="note">${esc(t('disclaimer'))} · ${esc(t('verLbl'))} ${APP_VERSION}</p>
   </div>`;
 };
 
@@ -180,11 +181,11 @@ V.panduan = () => {
   return head(t('c3T'), 3) + `<div class="stack">
     ${g ? `<div class="tip" style="background:#FDECEA;color:#7A1A14;flex-direction:column"><b>${esc(t(g + 'T'))}</b><span>${esc(t('notKit'))}</span><button class="btn ghost" data-go="risiko" style="min-height:48px">${esc(t('checkAgain'))}</button></div>` : ''}
     ${vidCard(VIDEO, 'Cara-cara Menggunakan Kit Saringan Kanser Usus (iFOBT)', t('byMakna') + ' · ' + t('watch'), 'video')}
+    <div class="tip">${ic(I.alert, '#8A4B08', 24)}<span>${esc(t('tip'))}</span></div>
     <p class="muted">${esc(t('tapHint'))}</p>
     <div class="card" style="padding:4px 16px">
       ${steps.map((s, i) => `<button class="step" data-tick="${i}" aria-pressed="${st.ticks[i]}"><span class="n">${st.ticks[i] ? ic(I.check, '#fff', 18, 3.2) : i + 1}</span><span class="stx"><span>${esc(s)}</span>${IMG.steps[i] ? `<img class="sth" src="img/${IMG.steps[i]}.jpg" alt="" loading="lazy">` : ''}</span></button>`).join('')}
     </div>
-    <div class="tip">${ic(I.alert, '#8A4B08', 24)}<span>${esc(t('tip'))}</span></div>
     <section class="card stack" style="gap:10px">
       <h2>${esc(t('timerT'))}</h2>
       <div class="timer">
