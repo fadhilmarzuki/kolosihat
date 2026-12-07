@@ -228,6 +228,21 @@ window.KS_TEXT = {
   noResult: ['Belum ada keputusan direkod.', 'No result recorded yet.', '尚未记录结果。', 'இன்னும் முடிவு பதிவு செய்யப்படவில்லை.'],
 
   setT: ['Tetapan paparan', 'Display settings', '显示设置', 'காட்சி அமைப்புகள்'],
+  obT: ['Selamat datang ke KoloSihat', 'Welcome to KoloSihat', '欢迎使用 KoloSihat', 'KoloSihat-க்கு வரவேற்கிறோம்'],
+  obSub: ['Pilih bahasa dan saiz tulisan yang selesa untuk anda. Anda boleh menukarnya bila-bila masa melalui butang Aa.', 'Choose a language and text size that suit you. You can change them any time with the Aa button.', '请选择适合您的语言和字体大小。您可以随时通过 Aa 按钮更改。', 'உங்களுக்கு ஏற்ற மொழியையும் எழுத்து அளவையும் தேர்வு செய்யுங்கள். Aa பொத்தான் மூலம் எப்போது வேண்டுமானாலும் மாற்றலாம்.'],
+  obGo: ['Mula', 'Start', '开始', 'தொடங்கு'],
+  tapMe: ['Tekan saya!', 'Tap me!', '点我！', 'என்னைத் தட்டுங்கள்!'],
+  mascotAria: ['Tekan untuk tip kesihatan', 'Tap for a health tip', '点击获取健康小贴士', 'சுகாதாரக் குறிப்புக்குத் தட்டவும்'],
+  tips: [
+    ['Kanser usus peringkat awal selalunya tiada gejala. Saringan membantu mengesannya lebih awal.', 'Early bowel cancer often has no symptoms. Screening helps find it early.', '早期大肠癌通常没有症状。筛查有助于及早发现。', 'ஆரம்பக் குடல் புற்றுநோய்க்குப் பெரும்பாலும் அறிகுறிகள் இருக்காது. பரிசோதனை அதை முன்கூட்டியே கண்டறிய உதவும்.'],
+    ['Ujian iFOBT boleh dibuat sendiri di rumah dalam beberapa minit.', 'You can do the iFOBT test yourself at home in a few minutes.', 'iFOBT 测试可以在家自己完成，只需几分钟。', 'iFOBT சோதனையை வீட்டிலேயே சில நிமிடங்களில் நீங்களே செய்யலாம்.'],
+    ['Jika dikesan awal, kanser usus boleh dirawat dengan lebih berkesan.', 'Found early, bowel cancer can be treated more effectively.', '及早发现，大肠癌的治疗效果更好。', 'முன்கூட்டியே கண்டறிந்தால், குடல் புற்றுநோயை மேலும் சிறப்பாகக் குணப்படுத்தலாம்.'],
+    ['Makan lebih banyak sayur, buah dan bijirin penuh untuk usus yang sihat.', 'Eat more vegetables, fruit and whole grains for a healthy gut.', '多吃蔬菜、水果和全谷物，保持肠道健康。', 'ஆரோக்கியமான குடலுக்கு அதிகக் காய்கறி, பழம், முழு தானியங்களைச் சாப்பிடுங்கள்.'],
+    ['Bergerak aktif sekurang-kurangnya 150 minit seminggu.', 'Be active for at least 150 minutes a week.', '每周至少活动 150 分钟。', 'வாரத்திற்குக் குறைந்தது 150 நிமிடங்கள் சுறுசுறுப்பாக இருங்கள்.'],
+    ['Berhenti merokok mengurangkan risiko kanser usus.', 'Quitting smoking lowers your risk of bowel cancer.', '戒烟可降低患大肠癌的风险。', 'புகைப்பிடிப்பதை நிறுத்தினால் குடல் புற்றுநோய் அபாயம் குறையும்.'],
+    ['Kurangkan daging merah dan daging yang diproses.', 'Cut down on red and processed meat.', '减少食用红肉和加工肉类。', 'சிவப்பு இறைச்சியையும் பதப்படுத்தப்பட்ட இறைச்சியையும் குறையுங்கள்.'],
+    ['Berumur 50 tahun ke atas? Buat saringan setiap tahun.', 'Aged 50 or above? Get screened every year.', '50岁或以上？请每年进行筛查。', '50 வயது அல்லது அதற்கு மேலா? ஒவ்வொரு ஆண்டும் பரிசோதனை செய்யுங்கள்.']
+  ],
   langLbl: ['Bahasa', 'Language', '语言', 'மொழி'],
   sizeLbl: ['Saiz tulisan', 'Text size', '字体大小', 'எழுத்து அளவு'],
   sizes: [['Kecil', 'Sederhana', 'Besar', 'Sangat besar'], ['Small', 'Medium', 'Large', 'Extra large'], ['小', '中', '大', '特大'], ['சிறியது', 'நடுத்தரம்', 'பெரியது', 'மிகப் பெரியது']],

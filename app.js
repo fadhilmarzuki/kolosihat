@@ -2,7 +2,7 @@
 {
 const S = window.KS_TEXT;
 const KEY = 'kolosihat-v1';
-const APP_VERSION = '1.2.0';
+const APP_VERSION = '1.3.0';
 const LANGS = ['Bahasa Melayu', 'English', '中文', 'தமிழ்'];
 const LANG_CODE = ['ms', 'en', 'zh', 'ta'];
 const LOCALE = ['ms-MY', 'en-MY', 'zh-MY', 'ta-MY'];
@@ -17,7 +17,7 @@ const ORG_EN = 'National Cancer Society Malaysia';
 const LETTER_DRAFT = true;
 const RIB = 'M12 2.5c-2.4 0-4 1.9-4 4.3 0 1.9 1 3.8 2.3 5.7L5.5 20.5l2.9 1.2L12 15.6l3.6 6.1 2.9-1.2-4.8-8c1.3-1.9 2.3-3.8 2.3-5.7 0-2.4-1.6-4.3-4-4.3zm0 2.6c1 0 1.6.8 1.6 1.8 0 1.1-.6 2.4-1.6 3.8-1-1.4-1.6-2.7-1.6-3.8 0-1 .6-1.8 1.6-1.8z';
 
-const DEF = { lang: 0, size: 1, calc: { sym: 0, fam: 0, age: 1, sex: 1, smoke: 0, dm: 0 }, calcDone: false, guideSeen: false, ticks: [false, false, false, false, false], timerDone: false, timerMin: 5, res: null, resDate: null, seen: { kenali: false, cegah: false }, ref: { name: '', ic: '', tel: '' } };
+const DEF = { lang: 0, size: 1, calc: { sym: 0, fam: 0, age: 1, sex: 1, smoke: 0, dm: 0 }, calcDone: false, guideSeen: false, ticks: [false, false, false, false, false], timerDone: false, timerMin: 5, res: null, resDate: null, seen: { kenali: false, cegah: false }, ref: { name: '', ic: '', tel: '' }, onboarded: false };
 let st;
 try { st = Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { st = Object.assign({}, DEF); }
 st.calc = Object.assign({}, DEF.calc, st.calc);
@@ -88,11 +88,13 @@ V.home = () => {
   </div>
   <div class="stack">
     <section class="hero">
-      <svg class="face" viewBox="0 0 170 170" aria-hidden="true"><circle cx="85" cy="85" r="80" fill="#B9D1FB"/><circle cx="62" cy="80" r="9" fill="#1B2540"/><circle cx="102" cy="80" r="9" fill="#1B2540"/><circle cx="65" cy="77" r="3" fill="#fff"/><circle cx="105" cy="77" r="3" fill="#fff"/><path d="M64 104q18 16 36 0" fill="none" stroke="#1B2540" stroke-width="6" stroke-linecap="round"/><circle cx="46" cy="100" r="8" fill="#FFB4A6"/><circle cx="120" cy="100" r="8" fill="#FFB4A6"/><g transform="translate(70 120) scale(1.25)"><path fill="#1B3E8C" d="${RIB}"/></g></svg>
+      <button class="mascot" data-act="mascot" aria-label="${esc(t('mascotAria'))}"><svg class="face" viewBox="0 0 170 170" aria-hidden="true"><circle cx="85" cy="85" r="80" fill="#B9D1FB"/><g class="eye"><circle cx="62" cy="80" r="9" fill="#1B2540"/><circle cx="65" cy="77" r="3" fill="#fff"/></g><g class="eye wink"><circle cx="102" cy="80" r="9" fill="#1B2540"/><circle cx="105" cy="77" r="3" fill="#fff"/></g><path d="M64 104q18 16 36 0" fill="none" stroke="#1B2540" stroke-width="6" stroke-linecap="round"/><circle cx="46" cy="100" r="8" fill="#FFB4A6"/><circle cx="120" cy="100" r="8" fill="#FFB4A6"/><g transform="translate(70 120) scale(1.25)"><path fill="#1B3E8C" d="${RIB}"/></g></svg></button>
+      <span class="hint" aria-hidden="true">${esc(t('tapMe'))}</span>
       <div class="hi">${esc(t('hi'))}</div>
       <h1>${esc(t('heroT'))}</h1>
       <p>${esc(t('heroB'))}</p>
       <button class="btn" data-go="${ni < 0 ? 'home' : CH[ni].r()}">${esc(any ? t('contBtn') : t('startHere'))}${ic(I.arrow, '#fff', 22, 3)}</button>
+      <p class="bubble" id="bubble" role="status" hidden></p>
     </section>
     ${vidCard(VIDEO_INTRO, t('vidT'), t('vidBy'))}
     <h2 style="margin:6px 0 0">${esc(t('journeyT'))}</h2>
@@ -350,6 +352,30 @@ V.tetapan = () => head(t('setT')) + `<div class="stack">
   <button class="btn" data-go="home">${esc(t('done'))}</button>
 </div>`;
 
+V.mula = () => `<div class="stack ob">
+  <div class="logo" style="justify-content:center">${ribbon('#2563C9', 34)}<span>kolo<b>sihat</b></span></div>
+  <h1>${esc(t('obT'))}</h1>
+  <p class="muted">${esc(t('obSub'))}</p>
+  <h2>Bahasa · Language · 语言 · மொழி</h2>
+  <div class="langs">${LANGS.map((n, i) => `<button class="opt" lang="${LANG_CODE[i]}" style="min-height:62px;border-radius:18px" data-lang="${i}" aria-pressed="${st.lang === i}">${n}</button>`).join('')}</div>
+  ${t('draft') ? `<p class="note">${esc(t('draft'))}</p>` : ''}
+  <h2>${esc(t('sizeLbl'))}</h2>
+  <div class="sizes">${FS.map((px, i) => `<button data-size="${i}" aria-pressed="${st.size === i}"><span style="font-size:${[18, 23, 28, 34][i]}px">A</span><small>${esc(S.sizes[st.lang][i])}</small></button>`).join('')}</div>
+  <section class="hero" style="padding:18px"><h1 style="max-width:none">${esc(t('heroT'))}</h1></section>
+  <button class="btn" data-act="obDone">${esc(t('obGo'))}${ic(I.arrow, '#fff', 22, 3)}</button>
+</div>`;
+
+// ---- maskot ----
+let tipAt = -1;
+function mascot() {
+  const tips = tl('tips'), b = document.getElementById('bubble'), m = document.querySelector('.mascot');
+  let n; do { n = Math.floor(Math.random() * tips.length); } while (n === tipAt && tips.length > 1);
+  tipAt = n;
+  if (b) { b.textContent = tips[n]; b.hidden = false; }
+  const h = document.querySelector('.hint'); if (h) h.remove();
+  if (m) { m.classList.remove('wave'); void m.offsetWidth; m.classList.add('wave'); }
+}
+
 // ---- kongsi ----
 const shareLink = () => { const r = route(); return SHARE_URL + (['kenali', 'risiko', 'panduan', 'cegah'].includes(r) ? '#' + r : ''); };
 function openShare() {
@@ -379,7 +405,10 @@ function render() {
   document.documentElement.lang = LANG_CODE[st.lang];
   document.documentElement.style.setProperty('--fs', FS[st.size] + 'px');
   const r = route();
-  app.innerHTML = V[r]();
+  const ob = !st.onboarded;
+  app.innerHTML = ob ? V.mula() : V[r]();
+  document.getElementById('bar').hidden = ob;
+  if (ob) return;
   const cur = r === 'kenali' || r === 'cegah' ? 'belajar' : r === 'risiko' || r === 'tetapan' ? 'home' : r === 'rekod' || r === 'surat' ? 'keputusan' : r;
   bar.innerHTML = NAV.map(([k, icon, lbl]) => `<button data-go="${k}" class="${k === cur ? 'on' : ''}" ${k === cur ? 'aria-current="page"' : ''}>${ic(icon, k === cur ? '#2563C9' : '#4A5878', 26, 2)}${esc(t(lbl))}</button>`).join('');
   if (r === 'risiko') { st.calcDone = true; save(); }
@@ -442,6 +471,8 @@ document.addEventListener('click', e => {
     case 'editRef': letterView = false; render(); break;
     case 'clearRef': st.ref = { name: '', ic: '', tel: '' }; save(); letterView = false; render(); { const m = document.getElementById('fmsg'); if (m) { m.style.color = '#1F6B48'; m.textContent = t('cleared'); } } break;
     case 'print': window.print(); break;
+    case 'mascot': mascot(); break;
+    case 'obDone': st.onboarded = true; save(); render(); window.scrollTo(0, 0); break;
     case 'redo':
       st.res = null; st.resDate = null; st.ticks = [false, false, false, false, false]; st.timerDone = false; pick = null; save(); go('panduan'); break;
   }
